@@ -5,6 +5,8 @@ public import Mathlib.NumberTheory.Padics.ProperSpace
 
 @[expose] public section
 
+set_option maxSynthPendingDepth 3
+
 namespace Mathoverflow388593
 
 /-- Canonical `Fact` instance synthesizing primality for elements of `{p : ℕ // Nat.Prime p}`. -/

@@ -4074,6 +4074,7 @@ private lemma isGalois_algClosureRat : IsGalois ℚ (AlgebraicClosure ℚ) :=
   have : IsAlgClosure ℚ (AlgebraicClosure ℚ) := isAlgClosure_algClosureRat
   isGalois_of_perfect_closure ℚ (AlgebraicClosure ℚ)
 
+set_option maxHeartbeats 800000 in
 /-- Twisted regular Kummer wreath-product normalizer-collapse and branching theorem: let `p` be a
 prime, let `F` be a finite Galois extension of `ℚ` inside `AlgebraicClosure ℚ` containing a
 primitive `p`-th root of unity `ζ`, and let `g : F ≃ₐ[ℚ] F` have order `p ^ e` and fix `ζ`. Then
@@ -6521,7 +6522,9 @@ theorem finiteField_isQuasiFiniteField (q : ℕ) [hq : Fact q.Prime] :
     let _ : Fintype ↥E := Fintype.ofFinite ↥E
     have hcardE : Fintype.card ↥E = q ^ n := by
       have h1 : Fintype.card ↥E = Fintype.card ↥(P.roots.toFinset : Set Ω) :=
-        Fintype.card_congr (Equiv.setCongr hE_eq_roots)
+        Fintype.card_congr
+          ⟨fun x => ⟨x.1, hE_eq_roots.subset x.2⟩,
+           fun x => ⟨x.1, hE_eq_roots.symm.subset x.2⟩, fun _ => rfl, fun _ => rfl⟩
       have h2 : Fintype.card ↥(P.roots.toFinset : Set Ω) = P.roots.toFinset.card :=
         Fintype.card_coe P.roots.toFinset
       rw [h1, h2, hcard_roots]

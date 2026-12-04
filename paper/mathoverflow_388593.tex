@@ -1,0 +1,1751 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\Zhat}{\widehat{\Z}}
+\newcommand{\Qbar}{\overline{\Q}}
+\newcommand{\Gal}{\mathrm{Gal}}
+\newcommand{\Aut}{\mathrm{Aut}}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\res}{\mathrm{res}}
+\newcommand{\red}{\mathrm{red}}
+\newcommand{\pr}{\mathrm{pr}}
+\newcommand{\im}{\mathrm{im}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\sep}{\mathrm{sep}}
+\newcommand{\ins}{\mathrm{ins}}
+\newcommand{\ram}{\mathrm{ram}}
+\newcommand{\spl}{\mathrm{split}}
+\newcommand{\midst}{\mathrm{mid}}
+\newcommand{\pre}{\mathrm{pre}}
+\newcommand{\frob}{\mathrm{frob}}
+\newcommand{\sgn}{\mathrm{sgn}}
+\newcommand{\rep}{\mathrm{rep}}
+\newcommand{\minFac}{\mathrm{minFac}}
+\newcommand{\Next}{\mathrm{Next}}
+\newcommand{\charf}{\mathrm{char}}
+\newcommand{\leandecl}[1]{{\small\texttt{#1}}}
+
+\title[Self-Normalizing $p$-Adic Absolute Galois Groups]{Self-Normalizing $p$-Adic Absolute Galois Groups and\\the Failure of Quasi-Finite Descent}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 12E30, 12F10; Secondary 11R32, 20E18.}
+\keywords{Absolute Galois group, $p$-adic integers, quasi-finite field, self-normalizing subgroup, Kummer theory, wreath product, automorphism-rigid field, profinite Galois theory.}
+
+\begin{document}
+
+\begin{abstract}
+Let $p$ be a prime and let $\Zhat = \prod_q \Z_q$ denote the profinite
+completion of $\Z$, where $q$ ranges over all rational primes and $\Z_q$ is
+the additive group of $q$-adic integers. A field $K$ is quasi-finite when its
+absolute Galois group $G_K = \Gal(K^{\sep}/K)$ is topologically isomorphic to
+$\Zhat$. We answer in the negative, for every prime $p$, the question of
+whether every perfect field $L$ with $G_L \cong \Z_p$ contains a quasi-finite
+subfield $K$ over which $L$ is algebraic. First, we prove an exact Galois-descent criterion: a perfect
+field $L$ with $G_L \cong \Z_p$ admits an algebraic quasi-finite subfield if
+and only if $L$ contains a perfect subfield $K_0$ such that $L/K_0$ is Galois
+with $\Gal(L/K_0) \cong \prod_{q \ne p} \Z_q$ and $\Gal(\overline{L}/L)$ lies
+in the center of $\Gal(\overline{L}/K_0)$; consequently $\prod_{q \ne p} \Z_q$
+embeds into $\Aut(L)$ and $|\Aut(L)| \ge 2^{\aleph_0}$. Second, using an
+elementary Schur--Taylor prime-divisor criterion and twisted regular Kummer
+wreath-product extensions over finite Galois number fields, we construct for
+every prime $p$ a family $\{L_{p,\varepsilon}\}_{\varepsilon \in \{0,1\}^{\N}}$
+of $2^{\aleph_0}$ pairwise non-isomorphic countable perfect subfields of
+$\Qbar$ whose corresponding closed subgroups
+$H_{p,\varepsilon} \le \Gal(\Qbar/\Q)$ satisfy $H_{p,\varepsilon} \cong \Z_p$
+and
+$N_{\Gal(\Qbar/\Q)}(H_{p,\varepsilon})
+  = C_{\Gal(\Qbar/\Q)}(H_{p,\varepsilon}) = H_{p,\varepsilon}$.
+Every $L_{p,\varepsilon}$ has $G_{L_{p,\varepsilon}} \cong \Z_p$, trivial ring
+automorphism group $\Aut(L_{p,\varepsilon}) = \{1\}$, no proper subfield $K$
+with $L_{p,\varepsilon}/K$ Galois, no proper subfield with abelian absolute
+Galois group, and no quasi-finite subfield at all, even without requiring
+$L_{p,\varepsilon}/K$ to be algebraic. Finally, we establish a complete
+characteristic and procyclic descent-spectrum dichotomy: every subfield of
+$\overline{\F_q}$ admits an algebraic quasi-finite subfield and
+$\overline{\F_q}$ realizes $G_L \cong \Z_p$ for all prime pairs $(q, p)$
+including $q = p$, whereas $\Qbar$ simultaneously realizes both the minimal
+descent spectrum $\{\{p\}\}$ and the maximal descent spectrum
+$\{S : p \in S\}$ among sets of primes containing $p$. All results are
+formally verified in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The problem and its background}\label{subsec:bg}
+For any field $K$ with a fixed algebraic closure $\overline{K}$, write
+$G_K = \Aut_K(\overline{K})$ for its absolute Galois group equipped with the
+Krull topology; when $K$ is perfect, $\overline{K}/K$ is Galois and
+$G_K = \Gal(\overline{K}/K)$. Throughout this paper, for each rational prime
+$q$, we denote by $\Z_q$ the compact ring (and, when viewed as a profinite
+group, the compact additive topological group) of $q$-adic integers, and by
+\[
+  \Zhat = \prod_{q\text{ prime}} \Z_q
+\]
+the profinite completion of $\Z$ endowed with the product topology. For any
+set $S$ of rational primes, we write
+\[
+  \Zhat_S = \prod_{q \in S} \Z_q,
+  \qquad
+  \Zhat^{(p)} = \prod_{q \ne p} \Z_q,
+\]
+where the second product runs over all primes $q \ne p$. Following
+Serre~\cite[Chapter~XIII, Section~2]{Ser79} and Ax~\cite{Ax67,Ax68}, a field
+$K$ is called \emph{quasi-finite} if $G_K$ is topologically isomorphic to
+$\Zhat$; because $\overline{K}/K^{\sep}$ is purely inseparable, the
+topological group $\Aut_K(\overline{K})$ is canonically isomorphic to
+$\Gal(K^{\sep}/K)$.
+
+On March~27, 2021 (asked at 15:23~UTC, edited at 16:35~UTC), \texttt{klmntn}
+posed MathOverflow question~388593, titled \emph{Field whose absolute Galois
+group is $\Z_p$}~\cite{klm21}, asking whether for every perfect field $L$
+admitting an algebraic closure $\overline{L}$ and a prime $p$ with
+$\Gal(\overline{L}/L) \cong \Z_p$ as topological groups, there necessarily
+exists a quasi-finite subfield $K \subseteq L$ such that $L/K$ is algebraic.
+In the comment thread on the same date, \texttt{LSpice} and \texttt{klmntn}
+confirmed that $\Z_p$ denotes the profinite group of $p$-adic integers rather
+than the cyclic group $\Z/p\Z$, and \texttt{YCor} recorded the standard
+convention that quasi-finite means that the absolute Galois group of $K$ is
+topologically isomorphic to $\Zhat$, independently of any distinguished choice
+of topological generator.
+
+The question is motivated by the most familiar constructions of perfect fields
+with absolute Galois group $\Z_p$:
+\begin{enumerate}
+\item For any prime power $q$ and any prime $p$, the fixed field
+  $L = \overline{\F_q}^{\,\Z_p}$ of the pro-$p$ Sylow subgroup of
+  $\Gal(\overline{\F_q}/\F_q) \cong \Zhat$ is perfect, satisfies
+  $G_L \cong \Z_p$, and is algebraic over the finite (hence quasi-finite)
+  field $\F_q$.
+\item For any prime $\ell$, the maximal unramified extension of $\Q_\ell$ has
+  residue field $\overline{\F_\ell}$, while the formal Laurent series field
+  $k((t))$ over an algebraically closed field $k$ of characteristic~$0$
+  satisfies $G_{k((t))} \cong \Zhat$ by Puiseux's
+  theorem~\cite[Chapter~IV, Section~2]{Ser79}; taking the fixed field of the
+  pro-$p$ Sylow subgroup yields a characteristic-$0$ field $L$ with
+  $G_L \cong \Z_p$ that is algebraic over the quasi-finite field $k((t))$.
+\item Inside $\Qbar$, choosing any element $\sigma \in \Gal(\Qbar/\Q)$ whose
+  closed procyclic subgroup $\overline{\langle \sigma \rangle}$ is
+  topologically isomorphic to $\Zhat$ (such elements form a set of positive
+  Haar measure and also include explicit cyclotomic automorphisms), the fixed
+  field $K = \Qbar^{\,\overline{\langle \sigma \rangle}}$ is a
+  pseudo-algebraically closed quasi-finite algebraic extension of
+  $\Q$~\cite{Ax68}, \cite[Chapter~20]{FJ08}, and the fixed field
+  $L \supseteq K$ of the pro-$p$ Sylow subgroup of
+  $\overline{\langle \sigma \rangle}$ satisfies $G_L \cong \Z_p$ and is
+  algebraic over $K$.
+\item By Whaples~\cite{Wha57} and Becker~\cite{Bec74}, every prime $p$ occurs
+  as $G_L \cong \Z_p$ for algebraic extensions of $\Q$, and by
+  Geyer~\cite{Gey69}, Neukirch~\cite{Neu69}, and Koenigsmann~\cite{Koe01},
+  solvable and abelian absolute Galois groups inside $G_{\Q}$ obey strong
+  structural restrictions: in particular, Geyer~\cite{Gey69} proved that every
+  nontrivial abelian closed subgroup of $\Gal(\Qbar/\Q)$ is procyclic
+  (topologically isomorphic to $\Z/2\Z$ or to $\prod_{q \in S} \Z_q$ for a set
+  $S$ of primes). That procyclicity restriction makes it natural to ask
+  whether every closed subgroup $H \cong \Z_p$ of $G_{\Q}$ (or, more
+  generally, the absolute Galois group of any perfect $\Z_p$-field $L$) can be
+  enlarged to a closed subgroup $W \cong \Zhat$ by passing to an algebraic
+  subfield $K \subseteq L$.
+\end{enumerate}
+
+\subsection{Main results}\label{subsec:main}
+We resolve the question of~\cite{klm21} in the negative for every rational
+prime $p$, characterize quasi-finite descent completely for arbitrary perfect
+$\Z_p$-fields, and establish a sharp dichotomy between algebraic extensions of
+finite fields and algebraic extensions of $\Q$.
+
+\begin{theorem}[All-prime continuum disproof and complete rigidity]\label{thm:main-disproof}
+For every prime $p$, there exists a family
+$\{L_{p,\varepsilon}\}_{\varepsilon \in \{0,1\}^{\N}}$ of countable perfect
+subfields of $\Qbar$, obtained as fixed fields
+$L_{p,\varepsilon} = \Qbar^{\,H_{p,\varepsilon}}$ of closed subgroups
+$H_{p,\varepsilon} \le \Gal(\Qbar/\Q)$, satisfying all of the following
+properties:
+\begin{enumerate}
+\item For every $\varepsilon \in \{0,1\}^{\N}$, the subgroup
+  $H_{p,\varepsilon}$ is topologically isomorphic to $\Z_p$ and is both
+  self-normalizing and self-centralizing in $\Gal(\Qbar/\Q)$:
+  \[
+    N_{\Gal(\Qbar/\Q)}(H_{p,\varepsilon})
+      = C_{\Gal(\Qbar/\Q)}(H_{p,\varepsilon})
+      = H_{p,\varepsilon}.
+  \]
+\item For distinct $\varepsilon_1, \varepsilon_2 \in \{0,1\}^{\N}$, the
+  subgroups $H_{p,\varepsilon_1}$ and $H_{p,\varepsilon_2}$ are not conjugate
+  in $\Gal(\Qbar/\Q)$, and the fields $L_{p,\varepsilon_1}$ and
+  $L_{p,\varepsilon_2}$ are not isomorphic as rings.
+\item For every $\varepsilon \in \{0,1\}^{\N}$, the field $L_{p,\varepsilon}$
+  has characteristic~$0$, is countable and perfect, and has absolute Galois
+  group topologically isomorphic to $\Z_p$.
+\item For every $\varepsilon \in \{0,1\}^{\N}$, the field $L_{p,\varepsilon}$
+  is automorphism-rigid: every ring automorphism
+  $\varphi : L_{p,\varepsilon} \xrightarrow{\sim} L_{p,\varepsilon}$ is the
+  identity.
+\item For every $\varepsilon \in \{0,1\}^{\N}$, the field $L_{p,\varepsilon}$
+  has no proper subfield $K$ over which $L_{p,\varepsilon}$ is Galois, and no
+  proper subfield $K$ whose absolute Galois group $G_K$ is abelian.
+\item For every $\varepsilon \in \{0,1\}^{\N}$, the field $L_{p,\varepsilon}$
+  contains no quasi-finite subfield $K$ at all, even without requiring
+  $L_{p,\varepsilon}/K$ to be algebraic. In particular, $L_{p,\varepsilon}$
+  contains no quasi-finite subfield $K$ over which $L_{p,\varepsilon}$ is
+  algebraic, refuting the universal statement of~\cite{klm21} for every
+  prime $p$.
+\end{enumerate}
+\end{theorem}
+
+The group-theoretic obstruction behind Theorem~\ref{thm:main-disproof} is
+exact and applies to perfect fields $L$ of any characteristic and any
+cardinality.
+
+\begin{theorem}[Exact Galois-descent criterion and automorphism obstruction]\label{thm:descent-crit}
+Let $p$ be a prime and let $L$ be a perfect field with $G_L \cong \Z_p$ and
+algebraic closure $\overline{L}$.
+\begin{enumerate}
+\item The field $L$ contains a quasi-finite subfield $K$ with $L/K$ algebraic
+  if and only if $L$ contains a perfect subfield $K_0$ such that $L/K_0$ is
+  Galois with $\Gal(L/K_0) \cong \Zhat^{(p)}$ as topological groups and every
+  $\tau \in \Gal(\overline{L}/L)$ commutes with every
+  $\sigma \in \Gal(\overline{L}/K_0)$.
+\item Whenever $L$ contains a quasi-finite subfield $K$ with $L/K$ algebraic,
+  there is an injective group homomorphism $\Zhat^{(p)} \hookrightarrow \Aut(L)$,
+  there is an injection $\{0,1\}^{\N} \hookrightarrow \Aut(L)$ (so
+  $|\Aut(L)| \ge 2^{\aleph_0}$), and $L$ is not automorphism-rigid.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}\label{rem:descent-subtleties}
+In Theorem~\ref{thm:descent-crit}(1), if $K \subseteq L$ is quasi-finite and
+$L/K$ is algebraic, one need not have $\Gal(L/K) \cong \Zhat^{(p)}$ directly,
+for two distinct reasons. First, in prime characteristic $K$ need not be
+perfect, so one passes through the inseparable closure $K_{\ins} = L^{G_K}$
+inside $L$, which is perfect and satisfies $G_{K_{\ins}} \cong G_K \cong \Zhat$.
+Second, even when $K$ is perfect, the closed subgroup
+$\Gal(\overline{L}/L) \cong \Z_p$ inside $\Gal(\overline{L}/K) \cong \Zhat$
+equals $p^e \Z_p \times \{0\}$ for a unique integer $e \ge 0$, so
+$\Gal(L/K) \cong (\Z/p^e\Z) \times \Zhat^{(p)}$ acquires a finite cyclic
+$p$-primary factor when $e > 0$; enlarging $K_{\ins}$ by the degree-$p^e$
+subextension attached to $V_{p,e} = p^e \Z_p \times \Zhat^{(p)} \cong \Zhat$
+removes the torsion factor and yields a perfect quasi-finite intermediate
+field $K_0$ with $\Gal(L/K_0) \cong \Zhat^{(p)}$. Conversely, every central
+profinite extension $1 \to \Z_p \to G \to \Zhat^{(p)} \to 1$ splits
+topologically as $G \cong \Zhat$, because $\Z_p$ and $\Z_q$ have coprime
+supernatural orders for every prime $q \ne p$ and the resulting $q$-adic
+sections commute pairwise by centrality of the kernel.
+\end{remark}
+
+To construct the self-normalizing subgroups $H_{p,\varepsilon}$ explicitly and
+without invoking Hilbert's irreducibility theorem, Chebotarev's density
+theorem, Dirichlet's theorem on primes in arithmetic progressions, or Haar
+measure on free profinite groups, we prove a finite-stage twisted regular
+Kummer wreath-product normalizer-collapse and branching theorem over number
+fields.
+
+\begin{theorem}[Twisted regular Kummer wreath-product normalizer collapse and branching]\label{thm:kummer-wreath}
+Let $p$ be a prime, let $F \subseteq \Qbar$ be a finite Galois extension of
+$\Q$ containing a primitive $p$-th root of unity $\zeta_p$, and let
+$g \in G = \Gal(F/\Q)$ have order $p^e$ ($e \ge 0$) and satisfy
+$g(\zeta_p) = \zeta_p$. Then there exist a finite Galois extension
+$E \subseteq \Qbar$ of $\Q$ with $F \subseteq E$ and two automorphisms
+$g_{\ram}, g_{\spl} \in \Gal(E/\Q)$, both restricting to $g$ on $F$, such that:
+\begin{enumerate}
+\item $[E : \Q] = [F : \Q] \cdot p^{[F : \Q]}$ and $\Gal(E/F) \cong \F_p[G]$
+  as a twisted $\F_p[G]$-module under conjugation, where $h \in G$ acts by
+  $(h \cdot f)(h\gamma) = \chi(h) f(\gamma)$ with cyclotomic character
+  $\chi : G \to \F_p^{\times}$ defined by $h(\zeta_p) = \zeta_p^{\chi(h)}$;
+\item $\ord(g_{\ram}) = p^{e+1}$, and every $\widetilde{h} \in \Gal(E/\Q)$
+  normalizing the cyclic subgroup $\langle g_{\ram} \rangle$ restricts on $F$
+  into $\langle g \rangle$;
+\item $\ord(g_{\spl}) = p^e$.
+\end{enumerate}
+\end{theorem}
+
+The existence of an element $\alpha \in F^{\times}$ whose Galois orbit
+$\{\gamma(\alpha)\}_{\gamma \in G}$ is $\F_p$-linearly independent in
+$F^{\times}/(F^{\times})^p$ is deduced directly from an elementary
+Schur--Taylor valuation-one prime lemma (Theorem~\ref{thm:schur-taylor}): for
+every nonconstant separable polynomial $P \in \Z[X]$ with $P(0) \ne 0$ and
+every nonzero integer $M$, there exist a prime $\ell \nmid M$ and an integer
+$m_0$ with $v_\ell(P(m_0)) = 1$.
+
+To organize the negative and positive results within a single invariant,
+define for any perfect field $L$ its \emph{procyclic descent spectrum}
+\begin{equation}\label{eq:spectrum-def}
+  \cS(L) = \bigl\{ S \subseteq \PP :
+    \text{there exists a subfield } K \subseteq L
+    \text{ with } L/K \text{ algebraic and } G_K \cong \Zhat_S \bigr\},
+\end{equation}
+where $\PP$ denotes the set of all rational primes.
+
+\begin{theorem}[Structure of \texorpdfstring{$\cS(L)$}{S(L)} and characteristic and spectrum dichotomy]\label{thm:dichotomy}
+Let $p$ be a prime.
+\begin{enumerate}
+\item For every perfect field $L$ with $G_L \cong \Z_p$, one has
+  $\{p\} \in \cS(L)$, every $S \in \cS(L)$ satisfies $p \in S$, the family
+  $\cS(L)$ is downward-closed among prime sets containing $p$ (if
+  $S \in \cS(L)$ and $p \in T \subseteq S$, then $T \in \cS(L)$), and $L$
+  admits an algebraic quasi-finite subfield if and only if $\PP \in \cS(L)$.
+\item For every prime $q$, every subfield $L$ of $\overline{\F_q}$ is perfect
+  and admits an algebraic quasi-finite subfield (namely its prime field $\F_q$,
+  for which $G_{\F_q} \cong \Zhat$). Moreover, for every pair of primes
+  $(q, p)$ (including $q = p$), there exists an intermediate field
+  $\F_q \subseteq L \subseteq \overline{\F_q}$ of characteristic~$q$ with
+  $G_L \cong \Z_p$, admitting an algebraic quasi-finite subfield and having
+  full spectrum $\cS(L) = \{S \subseteq \PP : p \in S\}$.
+\item For every prime $p$, the algebraic closure $\Qbar$ simultaneously
+  contains countable perfect fields $L_{\min}$ and $L_{\max}$ satisfying
+  $G_{L_{\min}} \cong G_{L_{\max}} \cong \Z_p$ at the two opposite extremes:
+  \begin{enumerate}
+  \item $L_{\min}$ is automorphism-rigid, contains no quasi-finite subfield,
+    and realizes the unique minimal spectrum $\cS(L_{\min}) = \{\{p\}\}$;
+  \item $L_{\max}$ satisfies $|\Aut(L_{\max})| \ge 2^{\aleph_0}$, admits an
+    algebraic quasi-finite subfield, and realizes the unique maximal spectrum
+    $\cS(L_{\max}) = \{S \subseteq \PP : p \in S\}$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\subsection{Relation to existing literature}\label{subsec:lit}
+Several strands of classical and modern field arithmetic surround
+Theorems~\ref{thm:main-disproof}--\ref{thm:dichotomy}, and it is useful to
+clarify what was previously established and why none of those results alone
+settles~\cite{klm21}.
+
+First, concerning field realizations of $\Z_p$ and $\Zhat$,
+Whaples~\cite{Wha57} and Becker~\cite{Bec74} studied algebraic extensions with
+pro-$p$ cyclic absolute Galois groups, Serre~\cite{Ser79} and
+Ax~\cite{Ax67,Ax68} developed the arithmetic and model theory of quasi-finite
+fields, Geyer~\cite{Gey69} classified abelian closed subgroups of $G_{\Q}$ as
+procyclic and investigated solvable absolute Galois groups of algebraic
+extensions of $\Q$, Neukirch~\cite{Neu69} characterized $p$-adic and finite
+algebraic number fields inside $G_{\Q}$, and Koenigsmann~\cite{Koe01} proved
+that solvable absolute Galois groups are metabelian; see also the monographs
+of Fried and Jarden~\cite{FJ08}, Neukirch, Schmidt, and Wingberg~\cite{NSW08},
+and Ribes and Zalesskii~\cite{RZ00}. More recently, Jarden~\cite{Jar24}
+classified abelian absolute Galois groups over arbitrary fields. None of these
+works addresses whether a perfect field with $G_L \cong \Z_p$ must descend
+algebraically to a quasi-finite subfield, nor constructs self-normalizing
+$\Z_p$-subgroups of $G_{\Q}$.
+
+Second, in combinatorial profinite group theory, Haran and
+Lubotzky~\cite{HL85} and Herfort and Ribes~\cite{HR85} studied maximal abelian
+subgroups and centralizers in free profinite groups and free profinite
+products. While in a free profinite group $\widehat{F}_e$ of rank $e \ge 2$ a
+closed subgroup isomorphic to $\Z_p$ may either sit inside a larger procyclic
+centralizer or be self-centralizing depending on its embedding,
+$\Gal(\Qbar/\Q)$ is not a free profinite group (it has torsion and nontrivial
+local decomposition subgroups), so free-profinite theorems do not directly
+produce a closed self-centralizing or self-normalizing subgroup
+$H \cong \Z_p$ of $\Gal(\Qbar/\Q)$.
+
+Third, on the normalizer side in field arithmetic, Geyer and
+Jarden~\cite{GJ88} proved that over an uncountable Hilbertian field $K$ of
+characteristic~$0$, for Haar-almost-all $e$-tuples
+$(\sigma_1, \dots, \sigma_e) \in G_K^e$ the closed subgroup
+$H = \overline{\langle \sigma_1, \dots, \sigma_e \rangle}$ is self-normalizing
+in $G_K$; compare also~\cite[Chapter~18]{FJ08}. For $e = 1$ and $K = \Q$ (or
+any Hilbertian field admitting cyclic extensions of every prime-power order),
+however, Haar-almost-all single elements $\sigma \in G_{\Q}$ generate a closed
+subgroup $\overline{\langle \sigma \rangle}$ isomorphic to
+$\prod_q \Z_q = \Zhat$ rather than $\Z_p$, and the subset of
+$\sigma \in G_{\Q}$ with $\overline{\langle \sigma \rangle} \cong \Z_p$ has
+Haar measure~$0$. Similarly, Fried~\cite{Fri80} and Dugas and
+G\"obel~\cite{DG87} realized prescribed automorphism groups (including the
+trivial group) for algebraic number fields and general fields, without
+requiring the absolute Galois group to be $\Z_p$.
+
+Fourth, the elementary polynomial prime-divisor argument in
+Section~\ref{sec:kummer} goes back to Schur~\cite{Sch12}, who proved that
+every nonconstant polynomial $P \in \Z[X]$ admits infinitely many prime
+divisors. Combining Schur's congruence normalization with a discrete Taylor
+shift around a root that is simple modulo a prime upgrades the conclusion to
+the existence of a prime $\ell \nmid M$ attaining exact valuation
+$v_\ell(P(m_0)) = 1$ at an integer $m_0$, using only polynomial derivatives,
+B\'ezout identities in $\Q[X]$, and elementary divisibility. Paired with a
+cofinal twisted regular Kummer wreath-product tower over $\Q(\zeta_p)$ that
+incorporates a ramified-versus-split binary choice at each stage, this yields
+a self-contained countable characteristic-$0$ construction of $2^{\aleph_0}$
+pairwise non-conjugate self-normalizing $\Z_p$-subgroups of $\Gal(\Qbar/\Q)$
+for every prime $p$, avoiding analytic or measure-theoretic prerequisites and
+adapting directly to machine-checked formalization.
+
+\subsection{Organization of the paper}\label{subsec:org}
+In Section~\ref{sec:splitting} we classify closed $\Z_p$-subgroups of $\Zhat$,
+prove topological splitting of central profinite extensions of $\Zhat^{(p)}$
+by $\Z_p$, and deduce Theorem~\ref{thm:descent-crit} and
+Theorem~\ref{thm:dichotomy}(1). In Section~\ref{sec:kummer} we prove the
+elementary Schur--Taylor valuation-one theorem, Galois-orbit Kummer
+independence, multi-step Kummer degree multiplicativity, $p$-primary Galois
+lifting, and Theorem~\ref{thm:kummer-wreath}, illustrated by exact finite
+wreath-product computations in Table~\ref{tab:wreath}. In
+Section~\ref{sec:tower} we build the branched rigid tower in $\Qbar$, prove
+Theorem~\ref{thm:main-disproof}, and tabulate Stage-1 arithmetic invariants
+for the first six primes in Table~\ref{tab:stage1}. In
+Section~\ref{sec:dichotomy} we establish the positive-side realizations in
+every prime characteristic and in characteristic~$0$, completing the proof of
+Theorem~\ref{thm:dichotomy}(2)--(3). Section~\ref{sec:lean} records the exact
+correspondence with the Lean~4 formalization in
+\texttt{Mathoverflow388593.lean}.
+
+\section{Profinite Splitting and the Exact Galois-Descent Criterion}\label{sec:splitting}
+
+\subsection{Closed \texorpdfstring{$\Z_p$}{Z\_p}-subgroups of \texorpdfstring{$\Zhat$}{Zhat} and abstract non-isomorphism}\label{subsec:closed-zp}
+We write group operations on $\Z_q$, $\Zhat$, $\Zhat^{(p)}$, and $\Zhat_S$
+additively; in the formalization they are transported to multiplicative
+notation via the \texttt{Multiplicative} type synonym to match Galois groups.
+For any two distinct primes $p \ne q$, every continuous homomorphism
+$\psi : \Z_p \to \Z_q$ is identically zero. Indeed, for each integer
+$k \ge 1$, the reduction homomorphism $\red_{q^k} : \Z_q \to \Z/q^k\Z$ is
+continuous with discrete target, because its kernel $q^k \Z_q$ equals the open
+ball
+$\{z \in \Z_q : |z|_q \le q^{-k}\}
+  = \{z \in \Z_q : |z|_q < q^{-k+1/2}\}$.
+Hence $\ker(\red_{q^k} \circ \psi)$ is an open neighborhood of $0$ in $\Z_p$
+and contains $p^m \Z_p$ for some $m \ge 0$. Since $\gcd(p^m, q^k) = 1$,
+choosing $a, b \in \Z$ with $a p^m + b q^k = 1$ yields, for every
+$x \in \Z_p$,
+\[
+  \red_{q^k}(\psi(x))
+    = a \cdot \red_{q^k}(\psi(p^m x)) + b q^k \cdot \red_{q^k}(\psi(x))
+    = 0.
+\]
+Since $\bigcap_{k \ge 1} q^k \Z_q = \{0\}$, it follows that $\psi(x) = 0$.
+
+Next, every nonzero closed additive subgroup $I \subseteq \Z_p$ has the form
+$I = p^e \Z_p$ for a unique integer $e \ge 0$. Since $I \ne \{0\}$, the set
+$\{n \in \N : I \subseteq p^n \Z_p\}$ is bounded above (because
+$|z|_p \le p^{-n}$ for all $n$ forces $z = 0$), so there is a least integer
+$e \ge 0$ with $I \not\subseteq p^{e+1} \Z_p$, while $I \subseteq p^e \Z_p$.
+Choose $x_0 \in I \setminus p^{e+1} \Z_p$ and write $x_0 = p^e u$ with
+$u \in \Z_p \setminus p \Z_p = \Z_p^{\times}$. For every $y \in \Z_p$, the
+element $z = u^{-1} y \in \Z_p$ is the $p$-adic limit of the sequence of
+nonnegative integers $a_k \in \{0, \dots, p^k - 1\}$ representing
+$z \bmod p^k$. Then $a_k x_0 \in I$ and
+$a_k x_0 = p^e (a_k u) \to p^e (z u) = p^e y$ as $k \to \infty$; since $I$ is
+closed, $p^e y \in I$. Thus $I = p^e \Z_p$, and $e$ is unique because
+$|p^e|_p = p^{-e}$ recovers $e$.
+
+For a prime $p$ and an integer $e \ge 0$, define the closed subgroups of
+$\Zhat$ given by
+\begin{equation}\label{eq:Upe-Vpe}
+  U_{p,e} = \bigl\{ w \in \Zhat :
+    p^e \mid w_p \text{ and } w_q = 0 \text{ for all } q \ne p \bigr\},
+  \qquad
+  V_{p,e} = \bigl\{ w \in \Zhat : p^e \mid w_p \bigr\}.
+\end{equation}
+
+\begin{proposition}[Closed $\Z_p$-subgroups of $\Zhat$]\label{prop:closed-zp}
+Let $p$ be a prime and let $U \subseteq \Zhat$ be a closed subgroup
+topologically isomorphic to $\Z_p$. Then there exists a unique integer
+$e \ge 0$ such that $U = U_{p,e}$. Moreover, $V_{p,e}$ is a clopen subgroup of
+$\Zhat$ containing $U$, one has $V_{p,e} \cong \Zhat$ as topological groups,
+and the coordinate restriction $\pi_V : V_{p,e} \to \Zhat^{(p)}$,
+$w \mapsto (w_q)_{q \ne p}$, is a continuous surjective homomorphism with
+$\ker(\pi_V) = U$.
+\end{proposition}
+
+\begin{proof}
+Let $\iota : \Z_p \xrightarrow{\sim} U \hookrightarrow \Zhat$ be a topological
+isomorphism onto $U$. For each prime $q \ne p$, the composite
+$\pr_q \circ \iota : \Z_p \to \Z_q$ is continuous and hence zero, so $w_q = 0$
+for all $w \in U$. The projection $I = \pr_p(U) \subseteq \Z_p$ is compact as
+the continuous image of $\Z_p$, hence closed in the Hausdorff space $\Z_p$,
+and nonzero because $\iota(1) \ne 0$ while all coordinates away from $p$
+vanish. Consequently $I = p^e \Z_p$ for a unique integer $e \ge 0$, giving
+$U = U_{p,e}$.
+
+The subgroup $V_{p,e} = \pr_p^{-1}(p^e \Z_p)$ is clopen in $\Zhat$ and
+contains $U_{p,e}$. The homomorphism $\Phi : \Zhat \to V_{p,e}$ that multiplies
+the $p$-th coordinate by $p^e$ and preserves all coordinates $q \ne p$ is
+continuous and bijective (as $\Z_p$ is an integral domain and $p^e \ne 0$);
+since $\Zhat$ is compact by Tychonoff's theorem and $V_{p,e}$ is Hausdorff,
+$\Phi$ is a topological isomorphism. Finally, $\pi_V : V_{p,e} \to \Zhat^{(p)}$
+is continuous by continuity of coordinate projections, surjective (extend any
+$y \in \Zhat^{(p)}$ by $0$ at $p$), and satisfies $\pi_V(w) = 0$ for
+$w \in V_{p,e}$ if and only if $w_q = 0$ for all $q \ne p$, that is,
+$w \in U_{p,e} = U$.
+\end{proof}
+
+We also record a purely algebraic (topology-free) non-isomorphism separating
+$\Zhat_{S_1}$ from $\Zhat_{S_2}$ whenever $S_2 \setminus S_1$ is nonempty;
+this is used in Section~\ref{sec:tower} to exclude even non-algebraic
+quasi-finite subfields of $L_{p,\varepsilon}$.
+
+\begin{lemma}[Abstract divisibility obstruction]\label{lem:div-obstr}
+Let $S_1, S_2$ be sets of primes. If there exists a prime
+$q \in S_2 \setminus S_1$, then $\Zhat_{S_1}$ and $\Zhat_{S_2}$ are not
+isomorphic as abstract abelian groups. In particular, for every prime $p$, the
+groups $\Z_p$ and $\Zhat$ are not isomorphic as abstract groups.
+\end{lemma}
+
+\begin{proof}
+For every prime $r \in S_1$, we have $r \ne q$, so $q \not\equiv 0 \pmod{r}$
+and thus $q \in \Z_r^{\times}$ is a unit in the local ring $\Z_r$
+(equivalently, $|q|_r = 1$). Multiplication by $q$ is therefore surjective on
+each factor $\Z_r$ ($r \in S_1$) and hence surjective on $\Zhat_{S_1}$. In
+$\Zhat_{S_2}$, by contrast, the element $1 = (1)_{r \in S_2}$ is not of the
+form $q y$, since at the coordinate $q \in S_2$ one has
+$|q y_q|_q = q^{-1} |y_q|_q \le q^{-1} < 1 = |1|_q$. Because $q$-divisibility
+is preserved under any group isomorphism, $\Zhat_{S_1} \not\cong \Zhat_{S_2}$.
+For the second assertion, identify $\Z_p$ with $\Zhat_{\{p\}}$ and take
+$q = 3$ if $p = 2$, or $q = 2$ if $p \ne 2$.
+\end{proof}
+
+\subsection{Topological splitting of central profinite extensions}\label{subsec:central-split}
+To establish the converse direction of Theorem~\ref{thm:descent-crit}(1), we
+prove that every central profinite extension of $\Zhat^{(p)}$ by $\Z_p$ is
+topologically isomorphic to $\Zhat$. We begin with two elementary ingredients
+on finite groups and profinite inverse limits, both formalized directly from
+first principles.
+
+\begin{lemma}[Unique $q$-primary component in a finite group]\label{lem:q-primary}
+Let $q$ be a prime, let $Q$ be a finite group, and let $x \in Q$. There
+exists a unique element $y \in \langle x \rangle$ such that $\ord(y) = q^b$
+for some $b \ge 0$ and $\gcd(\ord(y x^{-1}), q) = 1$. Moreover, for any
+homomorphism $f : Q_1 \to Q_2$ of finite groups, the unique $q$-primary
+component of $f(x)$ equals $f(y)$.
+\end{lemma}
+
+\begin{proof}
+Write $n = \ord(x) = q^b m$ with $b = v_q(n)$ and $q \nmid m$. Since
+$\gcd(q^b, m) = 1$, choose $u, v \in \Z$ with $u q^b + v m = 1$, and put
+$y = x^{v m} \in \langle x \rangle$. Then $y^{q^b} = x^{v n} = 1$, so
+$\ord(y) \mid q^b$ and hence $\ord(y) = q^{b'}$ for some $b' \le b$ (in fact
+$b' = b$). Meanwhile $y x^{-1} = x^{v m - 1} = x^{-u q^b}$, so
+$(y x^{-1})^m = x^{-u n} = 1$ and $\ord(y x^{-1}) \mid m$, giving
+$\gcd(\ord(y x^{-1}), q) = 1$. For uniqueness, if
+$y_1, y_2 \in \langle x \rangle$ both satisfy the conditions, they commute
+inside the cyclic group $\langle x \rangle$, and
+$z = y_1 y_2^{-1} = (y_1 x^{-1})(y_2 x^{-1})^{-1}$ obeys both
+$z^{q^{\max(b_1, b_2)}} = 1$ (so $\ord(z)$ is a power of $q$) and
+$z^{\ord(y_1 x^{-1})\,\ord(y_2 x^{-1})} = 1$ (so $\gcd(\ord(z), q) = 1$),
+forcing $\ord(z) = 1$ and $y_1 = y_2$. Functoriality under $f : Q_1 \to Q_2$
+follows from uniqueness, since $f(y) \in \langle f(x) \rangle$,
+$\ord(f(y)) \mid q^b$, and
+$\ord(f(y) f(x)^{-1}) = \ord(f(y x^{-1})) \mid \ord(y x^{-1})$.
+\end{proof}
+
+In any compact Hausdorff topological group $G$ whose identity neighborhoods
+admit a basis $\cN$ of open normal subgroups, each $N \in \cN$ yields a finite
+quotient $G/N$ (as the open cosets $g N$ cover $G$), and every compatible
+family $(y_N \in G/N)_{N \in \cN}$ (satisfying
+$\pi_{N_1, N_2}(y_{N_1}) = y_{N_2}$ whenever $N_1 \le N_2$) lifts to a unique
+element $g \in G$: the cosets $C_N = \pi_N^{-1}(\{y_N\})$ are closed,
+nonempty, and enjoy the finite intersection property because $\cN$ is directed
+under finite intersections, so $\bigcap_{N \in \cN} C_N$ is nonempty by
+compactness and a singleton because $G$ is Hausdorff with
+$\bigcap_{N \in \cN} N = \{1\}$.
+
+\begin{theorem}[Central profinite splitting]\label{thm:central-split}
+Let $p$ be a prime and let $G$ be a compact Hausdorff topological group
+possessing a neighborhood basis $\cN$ of open normal subgroups at $1$. Let
+$H \le G$ be a central subgroup (so $h g = g h$ for all $h \in H$ and
+$g \in G$) topologically isomorphic to $\Z_p$, and let
+$\pi : G \to \Zhat^{(p)}$ be a continuous surjective homomorphism with
+$\ker(\pi) = H$. Then $G$ is topologically isomorphic to $\Zhat$.
+\end{theorem}
+
+\begin{proof}
+We write $G$ multiplicatively and $\Z_q$, $\Zhat$, $\Zhat^{(p)}$ additively.
+Fix a topological isomorphism $\varphi_H : H \xrightarrow{\sim} \Z_p$ and set
+$s_p(z) = \varphi_H^{-1}(z) \in H \le Z(G)$ for $z \in \Z_p$.
+
+\emph{Step 1: Compatible $q$-adic sections for $q \ne p$.}
+Fix a prime $q \ne p$, let $e_q \in \Zhat^{(p)}$ have $(e_q)_q = 1$ and
+$(e_q)_r = 0$ for $r \ne q$, and choose $g_q \in G$ with $\pi(g_q) = e_q$. For
+each $N \in \cN$, let $y_{q,N} \in G/N$ be the unique $q$-primary component of
+$g_q N \in G/N$ from Lemma~\ref{lem:q-primary}, with $\ord(y_{q,N}) = q^{b_N}$.
+For $z \in \Z_q$, denote by $z \bmod q^{b_N} \in \{0, \dots, q^{b_N} - 1\}$
+the canonical representative of $\red_{q^{b_N}}(z)$, and define
+$u_{q,N}(z) = y_{q,N}^{\,z \bmod q^{b_N}} \in G/N$. When $N_1 \le N_2$ in
+$\cN$, functoriality in Lemma~\ref{lem:q-primary} yields
+$\pi_{N_1, N_2}(y_{q,N_1}) = y_{q,N_2}$, whence $b_{N_2} \le b_{N_1}$,
+$z \bmod q^{b_{N_1}} \equiv z \bmod q^{b_{N_2}} \pmod{q^{b_{N_2}}}$, and
+$\pi_{N_1, N_2}(u_{q,N_1}(z)) = u_{q,N_2}(z)$. By profinite lifting, there is
+a unique element $s_q(z) \in G$ satisfying $s_q(z) N = u_{q,N}(z)$ for all
+$N \in \cN$.
+
+Uniqueness of the lift implies $s_q(0) = 1$ and
+$s_q(z_1 + z_2) = s_q(z_1) s_q(z_2)$, because
+$(z_1 + z_2) \bmod q^{b_N}
+  \equiv (z_1 \bmod q^{b_N}) + (z_2 \bmod q^{b_N}) \pmod{q^{b_N}}$
+and $\ord(y_{q,N}) = q^{b_N}$. Continuity of $s_q$ holds because every
+identity neighborhood contains some $N \in \cN$ and
+$s_q(q^{b_N} \Z_q) \subseteq N$. Moreover, $\ord(s_q(z) N) \mid q^{b_N}$ is a
+power of $q$ for all $z \in \Z_q$ and $N \in \cN$. For $z = 1$ and each
+$k \ge 1$, pulling back the discrete quotient $\Z/q^k\Z$ along
+$\pr_q \circ \pi$ yields an open normal subgroup in which the image of
+$s_q(1)$ equals the $q$-primary component of
+$\red_{q^k}(\pi(g_q)_q) = 1 \bmod q^k$; since $|\Z/q^k\Z| = q^k$, that
+component is $1 \bmod q^k$, so $\pi(s_q(1))_q \equiv 1 \pmod{q^k}$ for every
+$k$ and hence $\pi(s_q(1))_q = 1$. Density of $\Z$ in $\Z_q$ and continuity of
+$\pr_q \circ \pi \circ s_q : \Z_q \to \Z_q$ then give $\pi(s_q(z))_q = z$ for
+all $z \in \Z_q$, while for every prime $r \notin \{p, q\}$ the continuous
+homomorphism $\pr_r \circ \pi \circ s_q : \Z_q \to \Z_r$ vanishes identically,
+so $\pi(s_q(z))_r = 0$.
+
+\emph{Step 2: Automatic pairwise commutativity.}
+Because $\Zhat^{(p)}$ is abelian, for any primes $q_1, q_2 \ne p$ and elements
+$z_1 \in \Z_{q_1}$, $z_2 \in \Z_{q_2}$, the commutator
+$c = [s_{q_1}(z_1), s_{q_2}(z_2)]
+   = s_{q_1}(z_1) s_{q_2}(z_2) s_{q_1}(z_1)^{-1} s_{q_2}(z_2)^{-1}$
+lies in $\ker(\pi) = H \le Z(G)$. If $q_1 = q_2$, then $c = 1$ because
+$\Z_{q_1}$ is abelian. If $q_1 \ne q_2$, centrality of $c$ gives by induction
+$c^n = [s_{q_1}(z_1)^n, s_{q_2}(z_2)] = [s_{q_1}(z_1), s_{q_2}(z_2)^n]$ for
+all $n \ge 0$. In any finite quotient $G/N$ ($N \in \cN$), where
+$\ord(s_{q_1}(z_1) N) = q_1^{a_1}$ and $\ord(s_{q_2}(z_2) N) = q_2^{a_2}$, it
+follows that $(c N)^{q_1^{a_1}} = 1$ and $(c N)^{q_2^{a_2}} = 1$. Since
+$\gcd(q_1^{a_1}, q_2^{a_2}) = 1$, we get $c N = 1$ for every $N \in \cN$, so
+$c = 1$. Every $s_p(z_p) \in H$ also commutes with all of $G$.
+
+\emph{Step 3: Profinite product assembly.}
+For any $w \in \Zhat$ and any finite set $F \subseteq \N$, put
+\[
+  P_F(w) = s_p(w_p) \prod_{\substack{q \in F \\ q\text{ prime},\, q \ne p}}
+    s_q(w_q) \in G,
+\]
+where the factors commute pairwise. For each $N \in \cN$, let $F_N$ be the
+finite set of prime divisors of $|G/N|$. Whenever $q \ne p$ does not divide
+$|G/N|$, Lagrange's theorem and $\ord(s_q(w_q) N) = q^b$ force
+$s_q(w_q) N = 1$, so $P_F(w) N = P_{F_N}(w) N$ for every finite $F \supseteq F_N$.
+If $N_1 \le N_2$, then $|G/N_2|$ divides $|G/N_1|$, hence
+$F_{N_2} \subseteq F_{N_1}$ and
+$\pi_{N_1, N_2}(P_{F_{N_1}}(w) N_1) = P_{F_{N_1}}(w) N_2 = P_{F_{N_2}}(w) N_2$.
+Therefore $(P_{F_N}(w) N)_{N \in \cN}$ lifts uniquely to an element
+$\Theta(w) \in G$.
+
+Pairwise commutativity and additivity of each map $s_q$ imply $P_F(0) = 1$ and
+$P_F(w_1 + w_2) = P_F(w_1) P_F(w_2)$, making $\Theta : \Zhat \to G$ a group
+homomorphism. To verify continuity at $0$, let $U$ be an identity neighborhood
+in $G$, choose $N \in \cN$ with $N \subseteq U$, and put
+$S = F_N \setminus \{p\}$. Continuity of $s_p$, of $s_q$ ($q \in S$), and of
+finite multiplication in $G$ at $1$ provides open neighborhoods $W_p \ni 0$ in
+$\Z_p$ and $W_q \ni 0$ in $\Z_q$ ($q \in S$) such that
+$s_p(w_p) \prod_{q \in S} s_q(w_q) \in N$ whenever $w_p \in W_p$ and
+$w_q \in W_q$ for all $q \in S$. On this open cylinder in $\Zhat$,
+$\Theta(w) N = P_{F_N}(w) N = 1$, so $\Theta(w) \in N \subseteq U$.
+
+When $w$ is supported solely at $p$, we have $P_F(w) = s_p(w_p)$ for all $F$,
+so $\Theta(w) = s_p(w_p)$. For general $w \in \Zhat$, prime $r \ne p$, and
+$k \ge 1$, applying the defining congruence to an open normal subgroup
+$N \in \cN$ contained in $\ker(\red_{r^k} \circ \pr_r \circ \pi)$ and to
+$F = F_N \cup \{r\}$ yields
+\[
+  \red_{r^k}\bigl(\pi(\Theta(w))_r\bigr)
+    = \red_{r^k}\bigl(\pi(P_F(w))_r\bigr)
+    = \red_{r^k}(w_r),
+\]
+since $\pi(s_p(w_p)) = 0$, $\pi(s_r(w_r))_r = w_r$, and
+$\pi(s_q(w_q))_r = 0$ for all $q \in F \setminus \{p, r\}$. Letting
+$k \to \infty$ gives $\pi(\Theta(w))_r = w_r$ for every prime $r \ne p$.
+
+Finally, $\Theta$ is bijective: if $\Theta(w) = 1$, then
+$w_r = \pi(\Theta(w))_r = 0$ for all $r \ne p$, so
+$1 = \Theta(w) = s_p(w_p) = \varphi_H^{-1}(w_p)$, forcing $w_p = 0$ and
+$w = 0$. Conversely, given $g \in G$, define $w^{(0)} \in \Zhat$ by
+$w^{(0)}_p = 0$ and $w^{(0)}_r = \pi(g)_r$ for $r \ne p$; then
+$g \Theta(w^{(0)})^{-1} \in \ker(\pi) = H$, and setting
+$z_p = \varphi_H(g \Theta(w^{(0)})^{-1})$ and defining $w^{(p)} \in \Zhat$
+supported at $p$ with value $z_p$ gives
+$\Theta(w^{(p)} + w^{(0)}) = s_p(z_p) \Theta(w^{(0)}) = g$. Since $\Zhat$ is
+compact and $G$ is Hausdorff, $\Theta$ is a topological isomorphism, so
+$\Theta^{-1} : G \xrightarrow{\sim} \Zhat$ concludes the proof.
+\end{proof}
+
+\subsection{Proof of Theorems~\ref{thm:descent-crit} and~\ref{thm:dichotomy}(1)}\label{subsec:proof-descent}
+Let $L$ be a perfect field with algebraic closure $\Omega = \overline{L}$ and
+$G_L = \Gal(\Omega/L) \cong \Z_p$. Whenever $K \subseteq L$ is a subfield with
+$L/K$ algebraic, transitivity of algebraicity shows that $\Omega$ is an
+algebraic closure of $K$, and any $K$-algebra isomorphism
+$\overline{K} \cong_K \Omega$ induces a topological isomorphism
+$G_K \cong \Aut_K(\Omega)$. Moreover, for any collection $R$ of ring
+automorphisms of $\Omega$ stabilizing $L$, the fixed subfield
+$K_R = \{x \in L : \rho(x) = x \text{ for all } \rho \in R\}$ is perfect: this
+is automatic when $\charf(L) = 0$, while when $\charf(L) = q > 0$, the unique
+$q$-th root $y \in L$ of any $x \in K_R$ satisfies
+$(\rho(y) - y)^q = \rho(y^q) - y^q = \rho(x) - x = 0$ and hence
+$\rho(y) = y$ for all $\rho \in R$, giving $y \in K_R$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:descent-crit}]
+To prove (1), suppose first that $K \subseteq L$ is quasi-finite with $L/K$
+algebraic, so there is a topological isomorphism
+$\varphi_K : \Aut_K(\Omega) \xrightarrow{\sim} \Zhat$. Define the inseparable
+closure
+\[
+  K_{\ins} = \bigl\{ x \in L :
+    \sigma(x) = x \text{ for all } \sigma \in \Aut_K(\Omega) \bigr\}.
+\]
+Then $K \subseteq K_{\ins} \subseteq L$, the extension $L/K_{\ins}$ is
+algebraic, and $K_{\ins}$ is perfect, so $\Omega/K_{\ins}$ is Galois.
+Restriction of scalars induces a continuous bijection
+$\Gal(\Omega/K_{\ins}) \xrightarrow{\sim} \Aut_K(\Omega)$ between compact
+Hausdorff groups, hence a topological isomorphism
+$\psi : \Gal(\Omega/K_{\ins}) \xrightarrow{\sim} \Zhat$. Identifying
+$\Gal(\Omega/L)$ topologically with the closed subgroup
+$H = \Gal(\Omega/L) \le \Gal(\Omega/K_{\ins})$, we see that
+$U = \psi(H) \le \Zhat$ is closed and topologically isomorphic to $\Z_p$.
+
+Proposition~\ref{prop:closed-zp} supplies $e \ge 0$, the clopen subgroup
+$V = V_{p,e} \le \Zhat$ containing $U$, and the continuous surjection
+$\pi_V : V \to \Zhat^{(p)}$ with $\ker(\pi_V) = U$. Put
+$W = \psi^{-1}(V) \le \Gal(\Omega/K_{\ins})$ (closed, with $H \le W$) and
+$K_0 = \{x \in L : \sigma(x) = x \text{ for all } \sigma \in W\}$. Then
+$K_{\ins} \subseteq K_0 \subseteq L$, the field $K_0$ is perfect, $L/K_0$ is
+algebraic, and $\Omega/K_0$ is Galois. Since $H \le W$, we have
+$\Omega^W \subseteq \Omega^H = L$ and therefore $\Omega^W = K_0$; by infinite
+Galois correspondence, $\Gal(\Omega/K_0) \cong W$ as topological groups. In
+particular, $\Gal(\Omega/K_0)$ is abelian (as $W$ embeds into $\Zhat$), so
+every $\tau \in \Gal(\Omega/L)$ commutes with every
+$\sigma \in \Gal(\Omega/K_0)$, and $L/K_0$ is normal and separable, hence
+Galois. The continuous surjective restriction
+$\res_L : \Gal(\Omega/K_0) \to \Gal(L/K_0)$ and the continuous surjective
+composite
+$\pi_0 : \Gal(\Omega/K_0) \xrightarrow{\sim} W
+  \xrightarrow{\sim} V \xrightarrow{\pi_V} \Zhat^{(p)}$
+share the same kernel $\Gal(\Omega/L)$ (since $\ker(\pi_V) = U = \psi(H)$), so
+both induce continuous bijections from the compact quotient
+$\Gal(\Omega/K_0)/\Gal(\Omega/L)$ onto the Hausdorff groups $\Gal(L/K_0)$ and
+$\Zhat^{(p)}$, giving $\Gal(L/K_0) \cong \Zhat^{(p)}$.
+
+Conversely, suppose $K_0 \subseteq L$ is a perfect subfield such that $L/K_0$
+is Galois with a topological isomorphism
+$\psi_C : \Gal(L/K_0) \xrightarrow{\sim} \Zhat^{(p)}$ and $\Gal(\Omega/L)$ is
+central in $\Gal(\Omega/K_0)$. Then $L/K_0$ is algebraic, $\Omega$ is an
+algebraic closure of $K_0$, and $\Omega/K_0$ is Galois because $K_0$ is
+perfect. Thus $G = \Gal(\Omega/K_0)$ is compact Hausdorff with a neighborhood
+basis of open normal subgroups at $1$ formed by $\Gal(\Omega/E)$ as $E/K_0$
+ranges over finite Galois subextensions. The subgroup
+$H = \Gal(\Omega/L) \le G$ is central with $H \cong G_L \cong \Z_p$, and
+$\pi = \psi_C \circ \res_L : G \to \Zhat^{(p)}$ is continuous and surjective
+with $\ker(\pi) = H$. Theorem~\ref{thm:central-split} gives
+$G_{K_0} \cong G \cong \Zhat$, so $K_0$ is an algebraic quasi-finite subfield
+of $L$.
+
+For (2), choose $K_0$ and $\psi_C : \Gal(L/K_0) \xrightarrow{\sim} \Zhat^{(p)}$
+via (1), and compose $\psi_C^{-1}$ with the forgetful inclusion
+$\Gal(L/K_0) \hookrightarrow \Aut(L)$ to obtain an injective homomorphism
+$\iota : \Zhat^{(p)} \hookrightarrow \Aut(L)$. Define a strictly increasing
+sequence of primes $(q_n)_{n \ge 0}$ with $q_n > p$ recursively by setting
+$q_0 = \minFac((p + 1)! + 1)$ and $q_{n+1} = \minFac((q_n + 1)! + 1)$, where
+$\minFac(m)$ denotes the least prime factor of $m > 1$. Sending each
+$\varepsilon \in \{0,1\}^{\N}$ to the element $y(\varepsilon) \in \Zhat^{(p)}$
+with coordinate $1 \in \Z_{q_n}$ when $\varepsilon(n) = 1$ and $0$ at all
+other primes $q \ne p$ yields an injection
+$y : \{0,1\}^{\N} \hookrightarrow \Zhat^{(p)}$, so
+$\iota \circ y : \{0,1\}^{\N} \hookrightarrow \Aut(L)$ is injective, and
+comparing two distinct sequences shows $\Aut(L) \ne \{1\}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dichotomy}(1)]
+Taking $K = L$ gives $G_K \cong \Z_p \cong \Zhat_{\{p\}}$, so
+$\{p\} \in \cS(L)$. If $S \in \cS(L)$ is witnessed by $K \subseteq L$ and
+$\varphi_S : \Aut_K(\Omega) \xrightarrow{\sim} \Zhat_S$, composing
+$\Gal(\Omega/L) \hookrightarrow \Aut_K(\Omega)$ with $\varphi_S$ produces a
+continuous injection $\Z_p \hookrightarrow \Zhat_S$; if $p \notin S$, every
+coordinate map $\Z_p \to \Z_r$ ($r \in S$) would vanish since $r \ne p$,
+contradicting injectivity at $1 \in \Z_p$. For downward closure, let
+$S \in \cS(L)$ be witnessed by $K$ and $\varphi_S$, and let $T \subseteq S$
+contain $p$. The closed subgroup
+$V_T = \{w \in \Zhat_S : w_q = 0 \text{ for all } q \in S \setminus T\}$
+satisfies $V_T \cong \Zhat_T$, and
+$\varphi_S(\Gal(\Omega/L)) \subseteq V_T$ because $q \ne p$ for every
+$q \in S \setminus T$. Passing to the perfect inseparable closure
+$K_{\ins} = L^{\Aut_K(\Omega)}$ and then to the fixed field $K_T = L^{W_T}$ of
+the closed preimage $W_T \le \Gal(\Omega/K_{\ins})$ of $V_T$ produces a
+perfect subfield $K_T \subseteq L$ with $L/K_T$ algebraic and
+$G_{K_T} \cong \Gal(\Omega/K_T) \cong W_T \cong V_T \cong \Zhat_T$, hence
+$T \in \cS(L)$. Finally, $\Zhat_{\PP} = \Zhat$ identifies $\PP \in \cS(L)$
+with the existence of an algebraic quasi-finite subfield.
+\end{proof}
+
+\section{Schur--Taylor Primes and Twisted Regular Kummer Wreath Products}\label{sec:kummer}
+
+\subsection{Elementary Schur--Taylor valuation-one prime selection}\label{subsec:schur}
+In order to build Kummer-independent Galois orbits over an arbitrary finite
+Galois extension $F/\Q$ without analytic number theory, we prove an elementary
+valuation-one refinement of Schur's theorem~\cite{Sch12}.
+
+\begin{theorem}[Schur--Taylor prime of exact valuation one]\label{thm:schur-taylor}
+Let $P \in \Z[X]$ satisfy $\deg(P) \ge 1$ and $P(0) \ne 0$, and assume that
+$P$ is separable in $\Q[X]$. Then for every nonzero integer $M$, there exist a
+prime number $\ell$ and an integer $m_0 \in \Z$ such that
+\[
+  \ell \nmid M,
+  \qquad
+  \ell \mid P(m_0),
+  \qquad
+  \ell^2 \nmid P(m_0).
+\]
+\end{theorem}
+
+\begin{proof}
+Since $P$ is separable in $\Q[X]$, we have $\gcd(P, P') = 1$ in $\Q[X]$, so
+there exist $A_{\Q}, B_{\Q} \in \Q[X]$ with $A_{\Q} P + B_{\Q} P' = 1$.
+Clearing the positive denominators of all coefficients of $A_{\Q}$ and
+$B_{\Q}$ yields an integer $\Delta \ge 1$ and polynomials $A, B \in \Z[X]$
+such that
+\begin{equation}\label{eq:bezout}
+  A(X) P(X) + B(X) P'(X) = \Delta
+\end{equation}
+in $\Z[X]$. Put $M' = |M| \cdot \Delta \ge 1$, write $a_0 = P(0) \ne 0$, and
+define $K = a_0 M' \ne 0$. Expanding
+$P(K t) = a_0 + \sum_{j=1}^d c_j K^j t^j$ with $K^j = a_0 (M' K^{j-1})$ for
+$j \ge 1$ yields $P(K t) = a_0 Q(t)$, where
+\[
+  Q(X) = 1 + \sum_{j=1}^d c_j M' K^{j-1} X^j \in \Z[X].
+\]
+Because $d = \deg(P) \ge 1$, the leading coefficient $c_d M' K^{d-1}$ is
+nonzero, so $\deg(Q) = d \ge 1$. Each of the equations $Q(t) = 1$ and
+$Q(t) = -1$ has at most $d$ integer roots, so there exists $t_0 \in \Z$ with
+$|Q(t_0)| \ge 2$. Choose any prime divisor $\ell$ of $|Q(t_0)|$. Reducing
+modulo $M'$, we have $Q(t_0) \equiv 1 \pmod{M'}$ because every term with
+$j \ge 1$ is divisible by $M'$, so $\gcd(|Q(t_0)|, M') = 1$ and hence
+$\ell \nmid M'$. In particular, $\ell \nmid M$ and $\ell \nmid \Delta$.
+
+Put $x_0 = K t_0 \in \Z$. Then $\ell \mid Q(t_0) \mid a_0 Q(t_0) = P(x_0)$.
+Evaluating~\eqref{eq:bezout} at $x_0$ yields
+$A(x_0) P(x_0) + B(x_0) P'(x_0) = \Delta$; since $\ell \mid P(x_0)$ and
+$\ell \nmid \Delta$, we obtain $\ell \nmid P'(x_0)$. If
+$\ell^2 \nmid P(x_0)$, take $m_0 = x_0$. Otherwise $\ell^2 \mid P(x_0)$, and
+we take $m_0 = x_0 + \ell$. By the discrete Taylor expansion in $\Z[X]$
+(verified monomial by monomial from the binomial formula), there exists
+$R \in \Z[X]$ such that $P(x_0 + Y) = P(x_0) + P'(x_0) Y + R(Y) Y^2$, so
+\[
+  P(x_0 + \ell) = P(x_0) + \ell P'(x_0) + \ell^2 R(\ell).
+\]
+Since $\ell \mid P(x_0)$, we retain $\ell \mid P(x_0 + \ell)$. On the other
+hand, since $\ell^2 \mid P(x_0)$ and $\ell^2 \mid \ell^2 R(\ell)$,
+divisibility $\ell^2 \mid P(x_0 + \ell)$ would force
+$\ell^2 \mid \ell P'(x_0)$ and hence $\ell \mid P'(x_0)$, a contradiction.
+Therefore $\ell^2 \nmid P(x_0 + \ell)$.
+\end{proof}
+
+\subsection{Galois-orbit Kummer independence and multi-step Kummer degree}\label{subsec:orbit-kummer}
+Let $F$ be a finite Galois extension of $\Q$ with Galois group
+$G = \Gal(F/\Q)$ and ring of integers $\cO_F$, a Dedekind domain.
+
+\begin{proposition}[Galois-orbit $\F_p$-independence in $F^{\times}/(F^{\times})^p$]\label{prop:orbit-indep}
+Let $p$ be a prime and let $F$ be a finite Galois extension of $\Q$ with
+$G = \Gal(F/\Q)$. There exists a nonzero element $\alpha \in F^{\times}$ whose
+$G$-orbit is $\F_p$-linearly independent in $F^{\times}/(F^{\times})^p$:
+whenever $(c_\gamma)_{\gamma \in G} \in (\Z/p\Z)^G$ and $\beta \in F$ satisfy
+\[
+  \beta^p = \prod_{\gamma \in G} \gamma(\alpha)^{\widetilde{c}_\gamma},
+\]
+where $\widetilde{c}_\gamma \in \{0, \dots, p - 1\}$ denotes the canonical
+representative of $c_\gamma$, one has $c_\gamma = 0$ for all $\gamma \in G$.
+\end{proposition}
+
+\begin{proof}
+If $[F : \Q] = 1$, then $F = \Q$ and $|G| = 1$, and $\alpha = p$ suffices: if
+$(u/v)^p = p^{\widetilde{c}}$ with $u, v \in \Z \setminus \{0\}$ and
+$0 \le \widetilde{c} < p$, comparing $p$-adic valuations gives
+$p v_p(u) = p v_p(v) + \widetilde{c}$, forcing $p \mid \widetilde{c}$ and
+$\widetilde{c} = 0$.
+
+Assume now that $d = [F : \Q] = |G| \ge 2$. By the primitive element theorem
+and integer scaling, there exists $\theta \in \cO_F$ with $F = \Q(\theta)$.
+The conjugates $\{\gamma(\theta)\}_{\gamma \in G}$ are pairwise distinct in
+$\cO_F$, because $\gamma_1(\theta) = \gamma_2(\theta)$ forces
+$\gamma_2^{-1} \gamma_1$ to fix $\Q(\theta) = F$. Let $P \in \Z[X]$ be the
+minimal polynomial of $\theta$ over $\Z$. By Gauss's lemma, $P$ is monic of
+degree $d \ge 2$, irreducible and separable in $\Q[X]$ with $P(0) \ne 0$, and
+splits in $F[X]$ as $P(X) = \prod_{\gamma \in G} (X - \gamma(\theta))$.
+
+Form the nonzero separator element and its positive absolute ideal norm:
+\[
+  \delta = \prod_{\gamma \in G \setminus \{1\}}
+    \bigl(\theta - \gamma(\theta)\bigr) \in \cO_F \setminus \{0\},
+  \qquad
+  D = N(\delta \cO_F) \in \Z_{\ge 1},
+\]
+noting that $D \in \delta \cO_F$. Apply Theorem~\ref{thm:schur-taylor} to $P$
+and $M = p D \ne 0$ to find a prime $\ell \nmid p D$ and an integer
+$m_0 \in \Z$ such that $\ell \mid P(m_0)$ and $\ell^2 \nmid P(m_0)$. Set
+$\alpha = m_0 - \theta \in \cO_F$. Then
+\[
+  \prod_{\gamma \in G} \gamma(\alpha)
+    = \prod_{\gamma \in G} \bigl(m_0 - \gamma(\theta)\bigr)
+    = P(m_0)
+    = N_{F/\Q}(\alpha)
+    \ne 0,
+\]
+since $\ell^2 \nmid P(m_0)$ implies $P(m_0) \ne 0$.
+
+Because $N(\ell \cO_F) = \ell^d > 1$, the ideal $\ell \cO_F$ is proper and is
+contained in a maximal ideal $\mathfrak{p}$ of $\cO_F$. From
+$\prod_{\gamma \in G} \gamma(\alpha) = P(m_0) \in \ell \cO_F \subseteq \mathfrak{p}$
+and primality of $\mathfrak{p}$, there exists $\gamma_0 \in G$ with
+$\gamma_0(\alpha) \in \mathfrak{p}$. Put
+$\mathfrak{l} = \gamma_0^{-1}(\mathfrak{p})$, a nonzero prime ideal of $\cO_F$
+containing both $\ell$ and $\alpha$. Its normalized valuation $v_{\mathfrak{l}}$
+exhibits a Kronecker-delta profile on the orbit $\{\gamma(\alpha)\}_{\gamma \in G}$:
+\begin{enumerate}
+\item We have $v_{\mathfrak{l}}(\alpha) = 1$: since $\alpha \in \mathfrak{l}$,
+  $\mathfrak{l} \mid \alpha \cO_F$. Because $\mathfrak{l} \mid \ell \cO_F$ and
+  $\mathfrak{l} \ne \cO_F$, the norm $N(\mathfrak{l})$ is a positive power of
+  $\ell$, so $\ell \mid N(\mathfrak{l})$. If $\mathfrak{l}^2$ divided
+  $\alpha \cO_F$, taking ideal norms would give
+  $\ell^2 \mid N(\mathfrak{l})^2 \mid N(\alpha \cO_F) = |P(m_0)|$,
+  contradicting $\ell^2 \nmid P(m_0)$.
+\item We have $v_{\mathfrak{l}}(\gamma(\alpha)) = 0$ for every
+  $\gamma \in G \setminus \{1\}$: if $\gamma(\alpha) \in \mathfrak{l}$, then
+  $\theta - \gamma(\theta) = \gamma(\alpha) - \alpha \in \mathfrak{l}$, whence
+  $\delta \in \mathfrak{l}$ and $D \in \delta \cO_F \subseteq \mathfrak{l}$.
+  Since $\ell \in \mathfrak{l}$ and $\gcd(\ell, D) = 1$ (as $\ell \nmid D$), a
+  B\'ezout combination places $1 \in \mathfrak{l}$, contradicting
+  $\mathfrak{l} \ne \cO_F$.
+\end{enumerate}
+
+Now suppose $\beta^p = \prod_{\gamma \in G} \gamma(\alpha)^{\widetilde{c}_\gamma}$
+in $F$. Then $\beta \ne 0$; write $\beta = u / v$ with
+$u, v \in \cO_F \setminus \{0\}$, so
+$u^p = v^p \prod_{\gamma \in G} \gamma(\alpha)^{\widetilde{c}_\gamma}$ in
+$\cO_F$. For any $\gamma_* \in G$, applying $\gamma_*^{-1}$ and reindexing
+$\gamma = \gamma_* \tau$ gives
+\[
+  \bigl(\gamma_*^{-1}(u)\bigr)^p
+    = \bigl(\gamma_*^{-1}(v)\bigr)^p
+      \prod_{\tau \in G} \tau(\alpha)^{\widetilde{c}_{\gamma_* \tau}}.
+\]
+Comparing the multiplicity of the maximal ideal $\mathfrak{l}$ on both sides
+via unique ideal factorization in $\cO_F$ yields
+$p v_{\mathfrak{l}}(\gamma_*^{-1}(u))
+  = p v_{\mathfrak{l}}(\gamma_*^{-1}(v)) + \widetilde{c}_{\gamma_*}$.
+Hence $p \mid \widetilde{c}_{\gamma_*}$; as $0 \le \widetilde{c}_{\gamma_*} < p$,
+we obtain $\widetilde{c}_{\gamma_*} = 0$ and $c_{\gamma_*} = 0$ for all
+$\gamma_* \in G$.
+\end{proof}
+
+\begin{lemma}[Multi-step Kummer degree]\label{lem:kummer-deg}
+Let $p$ be a prime, let $F \subseteq \Omega$ be a finite extension of $\Q$
+inside a field $\Omega$ such that $F$ contains a primitive $p$-th root of
+unity $\zeta_p$, let $I$ be a finite index set, and let
+$\alpha_i \in F^{\times}$ and $b_i \in \Omega$ satisfy $b_i^p = \alpha_i$ for
+each $i \in I$. If $(\alpha_i)_{i \in I}$ is $\F_p$-linearly independent in
+$F^{\times}/(F^{\times})^p$, then
+$[F(b_i : i \in I) : \Q] = [F : \Q] \cdot p^{|I|}$.
+\end{lemma}
+
+\begin{proof}
+First consider a single adjunction $K(b)/K$ where $\zeta_p \in K$,
+$b^p = a \in K^{\times}$, and $a \notin (K^{\times})^p$. The minimal polynomial
+$f \in K[X]$ of $b$ divides $X^p - a = \prod_{k=0}^{p-1} (X - \zeta_p^k b)$ in
+$\Omega[X]$, so $f(X) = \prod_{k \in S} (X - \zeta_p^k b)$ for some subset
+$S \subseteq \Z/p\Z$ of cardinality $d = \deg(f) \in \{1, \dots, p\}$. Since
+$f(0) = (-1)^d (\prod_{k \in S} \zeta_p^k) b^d$ and $\zeta_p \in K^{\times}$,
+we have $b^d \in K^{\times}$. If $d < p$, writing $r d + s p = 1$ with
+$r, s \in \Z$ yields $b = (b^d)^r a^s \in K^{\times}$, contradicting
+$a \notin (K^{\times})^p$. Thus $d = p$, $f(X) = X^p - a$, $[K(b) : K] = p$,
+and there exists $\tau \in \Gal(K(b)/K)$ with $\tau(b) = \zeta_p b$.
+
+By induction on subsets $J \subseteq I$, we show that
+$F_J = F(b_i : i \in J)$ satisfies $[F_J : \Q] = [F : \Q] \cdot p^{|J|}$ and
+that $(\alpha_i)_{i \in I \setminus J}$ remains $\F_p$-linearly independent in
+$F_J^{\times}/(F_J^{\times})^p$. The case $J = \emptyset$ holds by assumption.
+For $J' = J \cup \{i_0\}$ with $i_0 \notin J$, put $K = F_J$; then
+$\alpha_{i_0} \notin (K^{\times})^p$, so $[F_{J'} : K] = [K(b_{i_0}) : K] = p$
+(giving $[F_{J'} : \Q] = [F : \Q] \cdot p^{|J|+1}$) and there exists
+$\tau \in \Gal(K(b_{i_0})/K)$ with $\tau(b_{i_0}) = \zeta_p b_{i_0}$. If
+$y \in K(b_{i_0})$ and $(c_i)_{i \in I \setminus J'}$ satisfy
+$y^p = \prod_{i \in I \setminus J'} \alpha_i^{\widetilde{c}_i} \in K^{\times}$,
+then $y \ne 0$ and $\tau(y)^p = y^p$, so $\tau(y) = \zeta_p^{\widetilde{k}} y$
+for a unique $k \in \Z/p\Z$. The element $z = y b_{i_0}^{-\widetilde{k}}$ is
+fixed by $\tau$ and therefore belongs to $K(b_{i_0})^{\langle \tau \rangle}$,
+which is a proper $K$-subfield of the prime-degree extension $K(b_{i_0})/K$
+and hence equals $K$. Taking $p$-th powers gives
+$z^p = \alpha_{i_0}^{-\widetilde{k}}
+  \prod_{i \in I \setminus J'} \alpha_i^{\widetilde{c}_i}$;
+setting $w = z \in K$ if $k = 0$ and $w = z \alpha_{i_0} \in K$ if $k \ne 0$
+(so $p - \widetilde{k} = \widetilde{-k}$), the induction hypothesis on $J$
+forces $-k = 0$ and $c_i = 0$ for all $i \in I \setminus J'$. Setting $J = I$
+completes the proof.
+\end{proof}
+
+\subsection{\texorpdfstring{$p$}{p}-Primary Galois lifting and twisted regular Kummer wreath-product collapse}\label{subsec:wreath-proof}
+When absorbing a prescribed algebraic number from an enumeration of $\Qbar$
+into a larger finite Galois extension $F_2 \supseteq F_1$, the following lemma
+preserves the $p$-power order condition on the distinguished automorphism.
+
+\begin{lemma}[$p$-Primary Galois lifting]\label{lem:p-lift}
+Let $p$ be a prime, let $F_1 \subseteq F_2 \subseteq \Qbar$ be finite Galois
+extensions of $\Q$, and let $g_1 \in \Gal(F_1/\Q)$ satisfy
+$\ord(g_1) = p^{e_1}$ ($e_1 \ge 0$). Then there exist an integer
+$e_2 \ge e_1$ and an automorphism $g_2 \in \Gal(F_2/\Q)$ restricting to $g_1$
+on $F_1$ such that $\ord(g_2) = p^{e_2}$.
+\end{lemma}
+
+\begin{proof}
+Normality of $F_1/\Q$ ensures that $\res : \Gal(F_2/\Q) \to \Gal(F_1/\Q)$ is
+surjective; choose $\sigma_0 \in \Gal(F_2/\Q)$ with $\res(\sigma_0) = g_1$,
+and let $g_2 \in \langle \sigma_0 \rangle$ be the unique $p$-primary component
+of $\sigma_0$ given by Lemma~\ref{lem:q-primary}, of order $p^{e_2}$ for some
+$e_2 \ge 0$. By functoriality, $\res(g_2)$ is the unique $p$-primary component
+of $\res(\sigma_0) = g_1$, which is $g_1$ itself because
+$\ord(g_1) = p^{e_1}$. Hence
+$p^{e_1} = \ord(\res(g_2)) \mid \ord(g_2) = p^{e_2}$, giving $e_1 \le e_2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:kummer-wreath}]
+Write $G = \Gal(F/\Q)$, of order $|G| = [F : \Q]$, and put $\zeta = \zeta_p \in F$,
+so $\zeta^p = 1$, $\zeta \ne 1$, and $g(\zeta) = \zeta$.
+
+\emph{Step 1: Construction of the Kummer extension $E$.}
+By Proposition~\ref{prop:orbit-indep}, select $\alpha \in F^{\times}$ whose
+orbit $\{\alpha_\gamma\}_{\gamma \in G}$ (where
+$\alpha_\gamma = \gamma(\alpha) \in F^{\times}$) is $\F_p$-linearly independent
+in $F^{\times}/(F^{\times})^p$. For each $\gamma \in G$, pick
+$b_\gamma \in \Qbar^{\times}$ with $b_\gamma^p = \alpha_\gamma$, and put
+$E = F(b_\gamma : \gamma \in G) \subseteq \Qbar$. By
+Lemma~\ref{lem:kummer-deg},
+$[E : \Q] = [F : \Q] \cdot p^{|G|} = [F : \Q] \cdot p^{[F : \Q]}$. Moreover,
+for every $\sigma \in \Gal(\Qbar/\Q)$, writing $h = \sigma|_F \in G$, we have
+$\sigma(F) = F$ and
+$\sigma(b_\gamma)^p = \sigma(\alpha_\gamma) = h(\gamma(\alpha))
+  = \alpha_{h\gamma} = b_{h\gamma}^p$,
+so $\sigma(b_\gamma) = \zeta^k b_{h\gamma} \in E$ for some
+$k \in \{0, \dots, p - 1\}$. Hence $\sigma(E) \subseteq E$ for all
+$\sigma \in \Gal(\Qbar/\Q)$, so $E/\Q$ is finite, normal, and separable, hence
+Galois.
+
+\emph{Step 2: Twisted regular module structure on $A = \Gal(E/F)$.}
+Let $\res : \Gal(E/\Q) \to G$ denote the surjective restriction map, with
+normal kernel $A = \ker(\res) = \Gal(E/F)$ of cardinality
+$|A| = |\Gal(E/\Q)| / |G| = p^{|G|} = |(\Z/p\Z)^G|$. For each $a \in A$ and
+$\gamma \in G$, since $a(b_\gamma)^p = a(\alpha_\gamma) = b_\gamma^p$, there
+is a unique $\Phi(a)(\gamma) \in \Z/p\Z$ with
+$a(b_\gamma) = \zeta^{\Phi(a)(\gamma)} b_\gamma$. Because every $a \in A$
+fixes $\zeta \in F$, one has $\Phi(1) = 0$,
+$\Phi(a_1 a_2) = \Phi(a_1) + \Phi(a_2)$, and $\Phi(a^m) = m \Phi(a)$ for all
+$m \in \Z$. If $\Phi(a) = 0$, then $a$ fixes $F$ and every generator
+$b_\gamma$, so $a = 1$; comparing cardinalities shows that
+$\Phi : A \xrightarrow{\sim} (\Z/p\Z)^G$ is a group isomorphism.
+
+For each $h \in G$, define $\chi(h) \in (\Z/p\Z)^{\times}$ uniquely by
+$h(\zeta) = \zeta^{\chi(h)}$; in particular $\chi(g) = 1$ since
+$g(\zeta) = \zeta$. For every $\widetilde{h} \in \Gal(E/\Q)$ with
+$h = \res(\widetilde{h}) \in G$, every $a \in A$, and every $\gamma \in G$, we
+claim that
+\begin{equation}\label{eq:twisted-conj}
+  \Phi(\widetilde{h} a \widetilde{h}^{-1})(h \gamma)
+    = \chi(h) \Phi(a)(\gamma).
+\end{equation}
+Indeed, $\widetilde{h}(b_\gamma)^p = h(\gamma(\alpha)) = b_{h\gamma}^p$, so
+$\widetilde{h}(b_\gamma) = \zeta^t b_{h\gamma}$ for some $t \in \Z/p\Z$
+(accounting for the fact that the chosen $p$-th roots $b_\gamma$ need not be
+$G$-equivariant). Thus
+$\widetilde{h}^{-1}(b_{h\gamma}) = \widetilde{h}^{-1}(\zeta^{-t}) b_\gamma$;
+because $\widetilde{h}^{-1}(\zeta^{-t}) \in F$ is fixed by $a \in A$, we find
+\[
+  (\widetilde{h} a \widetilde{h}^{-1})(b_{h\gamma})
+    = \widetilde{h}\bigl(\widetilde{h}^{-1}(\zeta^{-t})\,a(b_\gamma)\bigr)
+    = \zeta^{-t}\,\widetilde{h}(\zeta)^{\Phi(a)(\gamma)}\,\widetilde{h}(b_\gamma)
+    = \zeta^{-t}\,\zeta^{\chi(h)\Phi(a)(\gamma)}\,\zeta^t b_{h\gamma}
+    = \zeta^{\chi(h)\Phi(a)(\gamma)} b_{h\gamma},
+\]
+so the cocycle factor $\zeta^t$ cancels and~\eqref{eq:twisted-conj} holds.
+
+\emph{Step 3: Right-coset trace formula for $p^e$-th powers.}
+Choose any lift $\widetilde{g} \in \Gal(E/\Q)$ with $\res(\widetilde{g}) = g$.
+Since $\ord(g) = p^e$, we have $\widetilde{g}^{p^e} \in A$; put
+$w_0 = \Phi(\widetilde{g}^{p^e}) \in (\Z/p\Z)^G$. Commutativity of
+$\widetilde{g}$ with $\widetilde{g}^{p^e}$, the identity $\chi(g) = 1$,
+and~\eqref{eq:twisted-conj} imply
+$w_0(g\gamma)
+  = \Phi(\widetilde{g} \widetilde{g}^{p^e} \widetilde{g}^{-1})(g\gamma)
+  = w_0(\gamma)$
+for all $\gamma \in G$, so $w_0$ is constant on each right coset
+$\langle g \rangle \gamma$ in $G$. For any $a \in A$, induction on $n \ge 0$
+yields $(a \widetilde{g})^n = a_n \widetilde{g}^n$ with $a_0 = 1$ and
+$a_{n+1} = a (\widetilde{g} a_n \widetilde{g}^{-1}) \in A$, and applying
+$\Phi$ with $\chi(g) = 1$ gives
+$\Phi(a_n)(\gamma) = \sum_{j=0}^{n-1} \Phi(a)(g^{-j} \gamma)$. Setting
+$n = p^e$ produces $(a \widetilde{g})^{p^e} \in A$ and
+\begin{equation}\label{eq:coset-trace}
+  \Phi\bigl((a \widetilde{g})^{p^e}\bigr)(\gamma)
+    = \sum_{j=0}^{p^e - 1} \Phi(a)(g^{-j} \gamma) + w_0(\gamma)
+  \qquad (\gamma \in G).
+\end{equation}
+Select one representative $\rep(C) \in C$ in each right coset
+$C = \langle g \rangle \gamma$. Since $\ord(g^{-1}) = \ord(g) = p^e$, as $j$
+runs over $\{0, 1, \dots, p^e - 1\}$ the elements $g^{-j} \gamma$ traverse
+$\langle g \rangle \gamma$ bijectively. Hence, for any function
+$u : G \to \Z/p\Z$ constant on right cosets of $\langle g \rangle$, setting
+$f_u(\delta) = u(\delta)$ when $\delta = \rep(\langle g \rangle \delta)$ and
+$f_u(\delta) = 0$ otherwise gives
+$\sum_{j=0}^{p^e - 1} f_u(g^{-j} \gamma)
+  = u(\rep(\langle g \rangle \gamma)) = u(\gamma)$
+for all $\gamma \in G$, compensating for $w_0$ without requiring the extension
+$\Gal(E/\Q) \to G$ to split.
+
+\emph{Step 4: The split lift $g_{\spl}$ and the ramified lift $g_{\ram}$.}
+Using surjectivity of $\Phi$, pick $a_{\spl} \in A$ with
+$\Phi(a_{\spl}) = f_{-w_0}$ and define $g_{\spl} = a_{\spl} \widetilde{g}$.
+Then $\res(g_{\spl}) = g$, and~\eqref{eq:coset-trace} gives
+$\Phi(g_{\spl}^{p^e}) = -w_0 + w_0 = 0$, so $g_{\spl}^{p^e} = 1$ by
+injectivity of $\Phi$; combined with $p^e = \ord(g) \mid \ord(g_{\spl})$, this
+yields $\ord(g_{\spl}) = p^e$.
+
+Next, let $\mathbf{1}_{\langle g \rangle} : G \to \Z/p\Z$ be the indicator of
+$\langle g \rangle$, which is constant on right cosets of $\langle g \rangle$.
+Pick $a_{\ram} \in A$ with
+$\Phi(a_{\ram}) = f_{\mathbf{1}_{\langle g \rangle} - w_0}$ and define
+$g_{\ram} = a_{\ram} \widetilde{g}$. Then $\res(g_{\ram}) = g$ and
+\[
+  \Phi\bigl(g_{\ram}^{p^e}\bigr) = \mathbf{1}_{\langle g \rangle}.
+\]
+Since $\Phi(g_{\ram}^{p^e})(1) = 1 \ne 0$, we have $g_{\ram}^{p^e} \ne 1$,
+whereas $g_{\ram}^{p^{e+1}} = (g_{\ram}^{p^e})^p = 1$ because $A$ has exponent
+$p$. Thus $\ord(g_{\ram}) = p^{e+1}$.
+
+\emph{Step 5: Normalizer collapse.}
+Let $\widetilde{h} \in \Gal(E/\Q)$ normalize $\langle g_{\ram} \rangle$, and
+set $h = \res(\widetilde{h}) \in G$. Then
+$\widetilde{h} g_{\ram} \widetilde{h}^{-1} = g_{\ram}^c$ for some $c \in \Z$,
+and raising to the $p^e$-th power gives
+$\widetilde{h} g_{\ram}^{p^e} \widetilde{h}^{-1} = (g_{\ram}^{p^e})^c$ in $A$.
+Applying $\Phi$ and evaluating at $h = h \cdot 1 \in G$ via~\eqref{eq:twisted-conj}
+yields
+\[
+  \chi(h)
+    = \chi(h)\,\mathbf{1}_{\langle g \rangle}(1)
+    = (c \bmod p)\,\mathbf{1}_{\langle g \rangle}(h)
+  \qquad \text{in } \Z/p\Z.
+\]
+If $h \notin \langle g \rangle$, then $\mathbf{1}_{\langle g \rangle}(h) = 0$
+and hence $\chi(h) = 0$, contradicting $\chi(h) \in (\Z/p\Z)^{\times}$.
+Therefore $h = \res(\widetilde{h}) \in \langle g \rangle$.
+\end{proof}
+
+Table~\ref{tab:wreath} illustrates the normalizer collapse of
+Theorem~\ref{thm:kummer-wreath} across eight representative finite semidirect
+products $E = \F_p[G] \rtimes_\chi G$ with
+$g_{\ram} = (\mathbf{1}_{\{1\}}, g)$ and $\chi(g) = 1$, spanning
+$p \in \{2, 3, 5\}$, trivial and nontrivial characters $\chi$, and abelian as
+well as non-abelian base groups $G \in \{S_3, D_8\}$. Writing
+$N = N_E(\langle g_{\ram} \rangle)$ and $C = C_E(g_{\ram})$, although $N$ and
+$C$ contain nontrivial elements of the kernel $\F_p[G]$, the projected
+normalizer $\res(N) \le G$ collapses to $\langle g \rangle$ of order $\ord(g)$
+in every case.
+
+\begin{table}[htbp]
+\centering
+\caption{Finite twisted regular Kummer wreath products
+$E = \F_p[G] \rtimes_\chi G$ with $g_{\ram} = (\mathbf{1}_{\{1\}}, g)$ and
+$\chi(g) = 1$, confirming $|\res(N_E(\langle g_{\ram} \rangle))| = \ord(g)$
+across all eight examples.}\label{tab:wreath}
+\begin{tabular}{@{}cclrrrrrr@{}}
+\toprule
+$p$ & $G$ & $\chi$ & $\ord(g)$ & $|E|$ & $\ord(g_{\ram})$ & $|N|$ & $|C|$ & $|\res(N)|$ \\
+\midrule
+$2$ & $C_2$ & trivial    & $1$ & $8$    & $2$ & $4$   & $4$   & $1$ \\
+$2$ & $C_4$ & trivial    & $2$ & $64$   & $4$ & $16$  & $8$   & $2$ \\
+$2$ & $S_3$ & trivial    & $2$ & $384$  & $4$ & $32$  & $16$  & $2$ \\
+$2$ & $D_8$ & trivial    & $4$ & $2048$ & $8$ & $32$  & $16$  & $4$ \\
+$3$ & $C_2$ & nontrivial & $1$ & $18$   & $3$ & $9$   & $9$   & $1$ \\
+$3$ & $C_6$ & nontrivial & $3$ & $4374$ & $9$ & $81$  & $27$  & $3$ \\
+$3$ & $S_3$ & $\sgn$     & $3$ & $4374$ & $9$ & $81$  & $27$  & $3$ \\
+$5$ & $C_4$ & faithful   & $1$ & $2500$ & $5$ & $625$ & $625$ & $1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The Branched Rigid \texorpdfstring{$\Z_p$}{Z\_p}-Tower in \texorpdfstring{$\Qbar$}{Qbar} and the Main Disproof}\label{sec:tower}
+
+\subsection{Construction of the continuum family \texorpdfstring{$\{H_{p,\varepsilon}\}$}{\{H\_\{p,eps\}\}}}\label{subsec:tower-build}
+Fix a prime $p$, a primitive $p$-th root of unity $\zeta_p \in \Qbar$ (a root
+of the $p$-th cyclotomic polynomial $\Phi_p(X)$), and a surjective enumeration
+$x_0, x_1, x_2, \dots$ of the countable field $\Qbar$. A \emph{rigid stage} is
+a triple $S = (F, e, g)$ consisting of a finite Galois extension
+$F \subseteq \Qbar$ of $\Q$ with $\zeta_p \in F$, an integer $e \ge 0$, and an
+automorphism $g \in \Gal(F/\Q)$ satisfying $\ord(g) = p^e$ and
+$g(\zeta_p) = \zeta_p$.
+
+\begin{itemize}
+\item \emph{Base stage $k = 0$:} set $S_0 = (F_0, 0, \id_{F_0})$, where
+  $F_0 = \Q(\zeta_p) \subseteq \Qbar$, of degree $p - 1$.
+\item \emph{Bit-independent pre-step at stage $k$:} given a rigid stage
+  $S = (F, e, g)$ and $k \ge 0$, let $M_k \subseteq \Qbar$ be the normal
+  closure of $\Q(x_k)$ over $\Q$, and form the finite Galois compositum
+  $F' = F \cdot M_k$, which contains $F$ and $x_k$. Apply
+  Lemma~\ref{lem:p-lift} to obtain $e_{\midst} \ge e$ and
+  $g' \in \Gal(F'/\Q)$ restricting to $g$ on $F$ with
+  $\ord(g') = p^{e_{\midst}}$, noting that $g'(\zeta_p) = g(\zeta_p) = \zeta_p$.
+  Apply Theorem~\ref{thm:kummer-wreath} to $(F', e_{\midst}, g')$ to obtain a
+  single finite Galois extension $E_{\pre}(k, S) \supseteq F'$ together with
+  both lifts $g_{\ram}, g_{\spl} \in \Gal(E_{\pre}(k, S)/\Q)$ restricting to
+  $g'$ on $F'$, satisfying $\ord(g_{\ram}) = p^{e_{\midst} + 1}$,
+  $\ord(g_{\spl}) = p^{e_{\midst}}$, and normalizer collapse for $g_{\ram}$
+  into $\langle g' \rangle$ (hence into $\langle g \rangle$ on $F$). Note that
+  $(E_{\pre}(k, S), e_{\midst}, g_{\ram}, g_{\spl})$ depends only on $(k, S)$
+  and not on the branch bit $b \in \{0, 1\}$.
+\item \emph{Branched step at stage $k$:} for $b = 0$, set
+  $\Next(k, S, 0) = (E_{\pre}(k, S), e_{\midst} + 1, g_{\ram})$; for $b = 1$,
+  apply Theorem~\ref{thm:kummer-wreath} a second time to
+  $(E_{\pre}(k, S), e_{\midst}, g_{\spl})$ (as $g_{\spl}(\zeta_p) = \zeta_p$)
+  and let $\Next(k, S, 1) = (E_2, e_{\midst} + 1, g_2)$ be its ramified output.
+\end{itemize}
+
+For each sequence $\varepsilon \in \{0,1\}^{\N}$, define recursively
+$S_{0,\varepsilon} = S_0$ and
+$S_{k+1,\varepsilon} = \Next(k, S_{k,\varepsilon}, \varepsilon(k))$, writing
+$S_{k,\varepsilon} = (F_{k,\varepsilon}, e_{k,\varepsilon}, g_{k,\varepsilon})$.
+For every $k \ge 0$, the tower satisfies four invariants:
+\begin{enumerate}
+\item $F_{k,\varepsilon} \subseteq E_{\pre}(k, S_{k,\varepsilon})
+  \subseteq F_{k+1,\varepsilon}$ and $x_k \in F_{k+1,\varepsilon}$, so
+  $\bigcup_{k \ge 0} F_{k,\varepsilon} = \Qbar$;
+\item $e_{k+1,\varepsilon} = e_{\midst} + 1 \ge e_{k,\varepsilon} + 1$, so
+  $e_{k,\varepsilon} \ge k$ for all $k \ge 0$;
+\item $g_{k+1,\varepsilon}|_{F_{k,\varepsilon}} = g_{k,\varepsilon}$, and
+  $g_{k+1,\varepsilon}|_{E_{\pre}(k, S_{k,\varepsilon})}$ equals $g_{\ram}$
+  (of order $p^{e_{\midst}+1}$) when $\varepsilon(k) = 0$ and $g_{\spl}$ (of
+  order $p^{e_{\midst}}$) when $\varepsilon(k) = 1$;
+\item every $\widetilde{h} \in \Gal(F_{k+1,\varepsilon}/\Q)$ normalizing
+  $\langle g_{k+1,\varepsilon} \rangle$ restricts on $F_{k,\varepsilon}$ into
+  $\langle g_{k,\varepsilon} \rangle$ (from the first application of
+  Theorem~\ref{thm:kummer-wreath} if $\varepsilon(k) = 0$, and from the second
+  together with $g_{\spl}|_{F_{k,\varepsilon}} = g_{k,\varepsilon}$ if
+  $\varepsilon(k) = 1$).
+\end{enumerate}
+
+Table~\ref{tab:stage1} lists the explicit Stage-1 arithmetic parameters over
+the cyclotomic base $F_0 = \Q(\zeta_p)$ with Galois group
+$G_0 = \Gal(F_0/\Q)$ and minimal polynomial $\Phi_p$ for the first six primes
+$p \in \{2, 3, 5, 7, 11, 13\}$: the base degree $[F_0 : \Q] = p - 1$, the
+least prime $\ell \ne p$ admitting $m_0 \ge 1$ with $v_\ell(\Phi_p(m_0)) = 1$,
+the least such $m_0 \ge 1$ and norm value
+$\Phi_p(m_0) = N_{F_0/\Q}(m_0 - \zeta_p)$ (for $p = 2$, $\zeta_2 = -1$ and
+$m_0 - \zeta_2 = 3$), the Stage-1 degree $[E_1 : \Q] = (p - 1) p^{p - 1}$, the
+ramified order $\ord(g_1) = p$, and the normalizer-collapse index
+$[G_0 : \res(N_{\Gal(E_1/\Q)}(\langle g_1 \rangle))] = p - 1$.
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit Stage-1 Kummer wreath-product invariants over
+$F_0 = \Q(\zeta_p)$ with $G_0 = \Gal(F_0/\Q)$ for the first six primes $p$,
+using $\alpha = m_0 - \zeta_p$ with $N_{F_0/\Q}(\alpha) = \Phi_p(m_0)$ and
+$v_\ell(\Phi_p(m_0)) = 1$.}\label{tab:stage1}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$p$ & $[F_0 : \Q]$ & $\ell$ & $m_0$ & $\Phi_p(m_0)$ & $[E_1 : \Q]$ & $\ord(g_1)$ & $[G_0 : \res(N)]$ \\
+\midrule
+$2$  & $1$  & $3$  & $2$  & $3$             & $2$               & $2$  & $1$  \\
+$3$  & $2$  & $7$  & $2$  & $7$             & $18$              & $3$  & $2$  \\
+$5$  & $4$  & $11$ & $4$  & $341$           & $2500$            & $5$  & $4$  \\
+$7$  & $6$  & $29$ & $7$  & $137257$        & $705894$          & $7$  & $6$  \\
+$11$ & $10$ & $23$ & $2$  & $2047$          & $259374246010$    & $11$ & $10$ \\
+$13$ & $12$ & $53$ & $10$ & $1111111111111$ & $279577021469772$ & $13$ & $12$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Self-normalizer, non-conjugacy, and proof of Theorem~\ref{thm:main-disproof}}\label{subsec:proof-main}
+For each prime $p$ and sequence $\varepsilon \in \{0,1\}^{\N}$, define
+$\Psi_{p,\varepsilon} : \Z_p \to \Gal(\Qbar/\Q)$ by prescribing, for every
+$z \in \Z_p$, $k \ge 0$, and $x \in F_{k,\varepsilon}$,
+\[
+  \Psi_{p,\varepsilon}(z)(x)
+    = g_{k,\varepsilon}^{\,z \bmod p^{e_{k,\varepsilon}}}(x).
+\]
+Whenever $j \le k$ and $x \in F_{j,\varepsilon} \subseteq F_{k,\varepsilon}$,
+we have $e_{j,\varepsilon} \le e_{k,\varepsilon}$,
+$g_{k,\varepsilon}|_{F_{j,\varepsilon}} = g_{j,\varepsilon}$,
+$\ord(g_{j,\varepsilon}) = p^{e_{j,\varepsilon}}$, and
+$z \bmod p^{e_{k,\varepsilon}}
+  \equiv z \bmod p^{e_{j,\varepsilon}} \pmod{p^{e_{j,\varepsilon}}}$,
+so the value does not depend on $k$. Because
+$\bigcup_{k \ge 0} F_{k,\varepsilon} = \Qbar$ is an increasing union of
+subfields, $\Psi_{p,\varepsilon}(z)$ is a well-defined $\Q$-automorphism of
+$\Qbar$, and $\Psi_{p,\varepsilon}$ is a group homomorphism. It is continuous,
+since any basic open identity neighborhood $\Gal(\Qbar/M)$ (with $M/\Q$
+finite) contains $\Gal(\Qbar/F_{K,\varepsilon})$ once $F_{K,\varepsilon}$
+contains a finite $\Q$-basis of $M$, and then
+$\Psi_{p,\varepsilon}(p^{e_{K,\varepsilon}} \Z_p)
+  \subseteq \Gal(\Qbar/F_{K,\varepsilon}) \subseteq \Gal(\Qbar/M)$.
+It is also injective: if $\Psi_{p,\varepsilon}(z) = \id$, then
+$g_{k,\varepsilon}^{\,z \bmod p^{e_{k,\varepsilon}}} = \id_{F_{k,\varepsilon}}$
+for every $k \ge 0$, so $p^k \mid p^{e_{k,\varepsilon}} \mid z$ for all $k$,
+forcing $z = 0$. Put
+$H_{p,\varepsilon} = \im(\Psi_{p,\varepsilon}) \le \Gal(\Qbar/\Q)$ and
+$L_{p,\varepsilon} = \Qbar^{\,H_{p,\varepsilon}}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-disproof}]
+(1) Compactness of $\Z_p$ and the Hausdorff property of $\Gal(\Qbar/\Q)$ imply
+that $H_{p,\varepsilon}$ is compact and closed and that
+$\Psi_{p,\varepsilon} : \Z_p \xrightarrow{\sim} H_{p,\varepsilon}$ is a
+topological isomorphism. For each $k \ge 0$, we have
+$\res_{F_{k,\varepsilon}}(H_{p,\varepsilon}) = \langle g_{k,\varepsilon} \rangle$,
+since $\Psi_{p,\varepsilon}(1)|_{F_{k,\varepsilon}} = g_{k,\varepsilon}$ and
+every element of $H_{p,\varepsilon}$ restricts to a power of
+$g_{k,\varepsilon}$.
+
+Let $\tau \in N_{\Gal(\Qbar/\Q)}(H_{p,\varepsilon})$. For each $k \ge 0$, the
+restriction $\tau|_{F_{k+1,\varepsilon}} \in \Gal(F_{k+1,\varepsilon}/\Q)$
+normalizes
+$\res_{F_{k+1,\varepsilon}}(H_{p,\varepsilon})
+  = \langle g_{k+1,\varepsilon} \rangle$,
+so tower invariant~(4) gives $m_k \in \Z$ with
+$\tau|_{F_{k,\varepsilon}} = g_{k,\varepsilon}^{m_k}
+  = \Psi_{p,\varepsilon}(m_k)|_{F_{k,\varepsilon}}$.
+Consequently the set
+\[
+  C_k = \bigl\{ z \in \Z_p :
+    \tau(x) = \Psi_{p,\varepsilon}(z)(x)
+    \text{ for all } x \in F_{k,\varepsilon} \bigr\}
+\]
+is nonempty (containing $m_k$), closed in $\Z_p$ (for each
+$x \in F_{k,\varepsilon}$, the value $\Psi_{p,\varepsilon}(z)(x)$ is constant
+on cosets of $p^{e_{k,\varepsilon}} \Z_p$), and nested
+($C_{k+1} \subseteq C_k$). By compactness of $\Z_p$, there exists
+$z \in \bigcap_{k \ge 0} C_k$. Since
+$\bigcup_{k \ge 0} F_{k,\varepsilon} = \Qbar$, we obtain
+$\tau = \Psi_{p,\varepsilon}(z) \in H_{p,\varepsilon}$. Thus
+$N_{\Gal(\Qbar/\Q)}(H_{p,\varepsilon}) = H_{p,\varepsilon}$, and abelianness
+of $H_{p,\varepsilon}$ yields
+$H_{p,\varepsilon} \le C_{\Gal(\Qbar/\Q)}(H_{p,\varepsilon})
+  \le N_{\Gal(\Qbar/\Q)}(H_{p,\varepsilon}) = H_{p,\varepsilon}$.
+
+(2) Let $\varepsilon_1 \ne \varepsilon_2$ in $\{0,1\}^{\N}$, and let $k \ge 0$
+be the least index with $\varepsilon_1(k) \ne \varepsilon_2(k)$. Then
+$S_{k,\varepsilon_1} = S_{k,\varepsilon_2} =: S$, so the bit-independent
+pre-step extension $E_{\pre} = E_{\pre}(k, S)$ (with parameters
+$e_{\midst}, g_{\ram}, g_{\spl}$) coincides for both branches. By
+invariant~(3), $\res_{E_{\pre}}(H_{p,\varepsilon_i})$ has order
+$p^{e_{\midst}+1}$ when $\varepsilon_i(k) = 0$ and order $p^{e_{\midst}}$ when
+$\varepsilon_i(k) = 1$. Any $\tau \in \Gal(\Qbar/\Q)$ with
+$\tau H_{p,\varepsilon_1} \tau^{-1} = H_{p,\varepsilon_2}$ would conjugate
+$\res_{E_{\pre}}(H_{p,\varepsilon_1})$ onto
+$\res_{E_{\pre}}(H_{p,\varepsilon_2})$ inside $\Gal(E_{\pre}/\Q)$, forcing
+$p^{e_{\midst}+1} = p^{e_{\midst}}$, which is impossible. If
+$\varphi : L_{p,\varepsilon_1} \xrightarrow{\sim} L_{p,\varepsilon_2}$ were a
+ring isomorphism, then since $\Qbar$ is an algebraic closure of both fields,
+$\varphi$ would extend to a ring automorphism $\tau$ of $\Qbar$; every ring
+automorphism fixes $\Q$, so $\tau \in \Gal(\Qbar/\Q)$, and Krull's Galois
+correspondence $\Gal(\Qbar/L_{p,\varepsilon_i}) = H_{p,\varepsilon_i}$ would
+give $\tau H_{p,\varepsilon_1} \tau^{-1} = H_{p,\varepsilon_2}$, a
+contradiction.
+
+(3) Each $L_{p,\varepsilon} \subseteq \Qbar$ has characteristic~$0$ (hence is
+perfect), is countable as a subset of $\Qbar$, has $\Qbar$ as an algebraic
+closure, and satisfies
+$G_{L_{p,\varepsilon}} \cong \Gal(\Qbar/L_{p,\varepsilon})
+  = H_{p,\varepsilon} \cong \Z_p$.
+
+(4) Any $\varphi \in \Aut(L_{p,\varepsilon})$ extends as in~(2) to
+$\tau \in \Gal(\Qbar/\Q)$ satisfying
+$\tau H_{p,\varepsilon} \tau^{-1} = H_{p,\varepsilon}$, hence
+$\tau \in N_{\Gal(\Qbar/\Q)}(H_{p,\varepsilon}) = H_{p,\varepsilon}
+  = \Gal(\Qbar/L_{p,\varepsilon})$,
+so $\varphi = \id_{L_{p,\varepsilon}}$.
+
+(5) Let $K \subseteq L_{p,\varepsilon}$ be any subfield; since
+$\charf(K) = 0$, we have $\Q \subseteq K \subseteq L_{p,\varepsilon} \subseteq \Qbar$.
+If $L_{p,\varepsilon}/K$ is Galois, then every $\tau \in \Gal(\Qbar/K)$ sends
+each $x \in L_{p,\varepsilon}$ and its preimage under $\tau$ among the roots
+in $L_{p,\varepsilon}$ of the minimal polynomial of $x$ over $K$, so
+$\tau(L_{p,\varepsilon}) = L_{p,\varepsilon}$ and
+$\tau \in N_{\Gal(\Qbar/\Q)}(H_{p,\varepsilon}) = H_{p,\varepsilon}$, yielding
+$\Gal(\Qbar/K) = H_{p,\varepsilon}$ and $K = L_{p,\varepsilon}$. If instead
+$G_K$ is abelian, then $\Gal(\Qbar/K) \cong G_K$ is abelian and contains
+$H_{p,\varepsilon}$, so
+$\Gal(\Qbar/K) \le C_{\Gal(\Qbar/\Q)}(H_{p,\varepsilon}) = H_{p,\varepsilon}$,
+again giving $K = L_{p,\varepsilon}$.
+
+(6) If $K \subseteq L_{p,\varepsilon}$ is any quasi-finite subfield (with no
+algebraicity hypothesis imposed; note also that $L_{p,\varepsilon}/\Q$ is
+algebraic), then $G_K \cong \Zhat$ is abelian, so (5) forces
+$K = L_{p,\varepsilon}$ and hence $\Z_p \cong G_{L_{p,\varepsilon}} \cong \Zhat$
+as abstract groups, contradicting Lemma~\ref{lem:div-obstr}. Likewise, if
+$S \in \cS(L_{p,\varepsilon})$ is witnessed by $K \subseteq L_{p,\varepsilon}$
+with $G_K \cong \Zhat_S$, abelianness of $G_K$ gives $K = L_{p,\varepsilon}$
+and $\Zhat_{\{p\}} \cong \Z_p \cong \Zhat_S$; Theorem~\ref{thm:dichotomy}(1)
+gives $p \in S$, and Lemma~\ref{lem:div-obstr} excludes every prime
+$q \in S \setminus \{p\}$, leaving $\cS(L_{p,\varepsilon}) = \{\{p\}\}$.
+Absence of an algebraic quasi-finite subfield also follows independently from
+Theorem~\ref{thm:descent-crit}(2) and part~(4).
+\end{proof}
+
+\section{Positive-Side Realizations and the Descent-Spectrum Dichotomy}\label{sec:dichotomy}
+
+\subsection{Universal \texorpdfstring{$\Zhat$}{Zhat}-exponentiation and prime characteristic}\label{subsec:pos-char}
+For each integer $n \ge 1$, the Chinese remainder theorem gives a canonical
+reduction homomorphism $\rho_n : \Zhat \to \Z/n\Z$ uniquely determined by
+requiring that for every prime power $r^a \mid n$ the composite
+$\Zhat \xrightarrow{\rho_n} \Z/n\Z \to \Z/r^a\Z$ equals $\red_{r^a} \circ \pr_r$.
+It satisfies $\rho_n(0) = 0$, $\rho_n(1) = 1$,
+$\rho_n(w_1 + w_2) = \rho_n(w_1) + \rho_n(w_2)$, compatibility
+$\rho_n(w) \bmod m = \rho_m(w)$ whenever $m \mid n$, openness of
+$\ker(\rho_n)$, and $\rho_n(w) = 0$ if and only if $r^{v_r(n)} \mid w_r$ in
+$\Z_r$ for every prime $r$.
+
+Given any Galois extension $\Omega/K$ and any $\tau \in \Gal(\Omega/K)$,
+sending $w \in \Zhat$ to the compatible family
+$((\tau N)^{\,\rho_{\ord(\tau N)}(w)})_N$ across open normal subgroups
+$N \trianglelefteq \Gal(\Omega/K)$ defines a continuous homomorphism
+$\Psi_\tau : \Zhat \to \Gal(\Omega/K)$ with $\Psi_\tau(1) = \tau$ and
+$\Psi_\tau(w)|_E = (\tau|_E)^{\,\rho_{\ord(\tau|_E)}(w)}$ on every finite
+normal subextension $E/K$. If for every prime $r$ and $k \ge 0$ there is a
+finite normal subextension $E/K$ with $r^k \mid \ord(\tau|_E)$, then
+$\Psi_\tau$ is injective (since $\Psi_\tau(w) = 1$ forces
+$\rho_{\ord(\tau|_E)}(w) = 0$ and hence $r^k \mid w_r$ for all $k$). If for
+every finite normal subextension $E/K$ the restriction $\tau|_E$ generates
+$\Gal(E/K)$, then $\Psi_\tau$ has dense compact image and is therefore
+surjective.
+
+Whenever $F_0$ is perfect and $\Psi : \Zhat \hookrightarrow \Gal(\overline{F_0}/F_0)$
+is a continuous injection, every prime $p$ yields the intermediate fields
+$K = \overline{F_0}^{\,\im(\Psi)} \subseteq L = \overline{F_0}^{\,\Psi(U_{p,0})}$,
+both perfect by separability over $F_0$, with $G_L \cong U_{p,0} \cong \Z_p$,
+$G_K \cong \im(\Psi) \cong \Zhat$, and $L/K$ algebraic; hence $\PP \in \cS(L)$,
+and Theorem~\ref{thm:dichotomy}(1) yields
+$\cS(L) = \{S \subseteq \PP : p \in S\}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:dichotomy}(2)]
+Let $q$ be a prime, put $F_q = \Z/q\Z$ and $\Omega = \overline{F_q}$, and let
+$\frob : x \mapsto x^q$ be the arithmetic Frobenius automorphism of $\Omega$
+over $F_q$. On any finite normal subextension $E/F_q$ of degree
+$d = [E : F_q]$, we have $|E| = q^d$, so $\frob|_E^d = \id_E$, whereas for
+$1 \le m < d$ the polynomial $X^{q^m} - X$ has at most $q^m < q^d$ roots in
+$E$; thus $\ord(\frob|_E) = d = |\Gal(E/F_q)|$ and $\frob|_E$ generates
+$\Gal(E/F_q)$. Conversely, for every $n \ge 1$, the polynomial
+$X^{q^n} - X \in \Omega[X]$ is separable (derivative $-1$) and splits in
+$\Omega$, so its root set $E_n = \{x \in \Omega : x^{q^n} = x\}$ is a finite
+normal subextension of cardinality $q^n$ with $[E_n : F_q] = n$ and
+$\ord(\frob|_{E_n}) = n$. Specializing to $n = r^k$ for all primes $r$ and
+$k \ge 1$ shows that $\Psi_{\frob} : \Zhat \xrightarrow{\sim} \Gal(\Omega/F_q)$
+is a topological isomorphism, so $F_q$ is quasi-finite.
+
+Every intermediate field $F_q \subseteq L \subseteq \Omega$ is perfect (each
+$x \in L$ lies in the finite perfect field $F_q(x) \subseteq L$ and so has a
+$q$-th root in $L$) and algebraic over its quasi-finite prime subfield $F_q$.
+Finally, for every prime $p$ (including $p = q$), applying the general
+$\Zhat$-embedding realization above to $\Psi_{\frob}$ yields a perfect
+intermediate field $F_q \subseteq L \subseteq \Omega$ of characteristic~$q$
+with $G_L \cong \Z_p$, admitting an algebraic quasi-finite subfield and
+satisfying $\cS(L) = \{S \subseteq \PP : p \in S\}$.
+\end{proof}
+
+\subsection{Characteristic-\texorpdfstring{$0$}{0} realization and extremal dichotomy in \texorpdfstring{$\Qbar$}{Qbar}}\label{subsec:char-zero-pos}
+To build an explicit continuous embedding $\Zhat \hookrightarrow \Gal(\Qbar/\Q)$,
+we combine lifting-the-exponent congruences with irreducibility of the
+cyclotomic polynomials $\Phi_N(X) \in \Q[X]$.
+
+\begin{lemma}[Universal cyclotomic automorphism of $\Qbar$]\label{lem:univ-cyc}
+For each prime $r$ and integer $k \ge 1$, define
+\[
+  m(r, k) = \begin{cases}
+    2^{k+2} & \text{if } r = 2, \\
+    r^{k+1} & \text{if } r \ge 3,
+  \end{cases}
+  \qquad
+  u(r) = \begin{cases}
+    5     & \text{if } r = 2, \\
+    1 + r & \text{if } r \ge 3.
+  \end{cases}
+\]
+\begin{enumerate}
+\item For every prime $r$ and integer $k \ge 1$, one has
+  $\gcd(u(r), m(r, k)) = 1$, and $u(r)^d \equiv 1 \pmod{m(r, k)}$ implies
+  $r^k \mid d$.
+\item There exists a single automorphism $\tau \in \Gal(\Qbar/\Q)$ such that
+  $\tau(\zeta) = \zeta^{u(r)}$ for every prime $r$, every integer $k \ge 1$,
+  and every primitive $m(r, k)$-th root of unity $\zeta \in \Qbar$.
+  Consequently, for every prime $r$ and integer $k \ge 0$, there exists a
+  finite Galois extension $E/\Q$ in $\Qbar$ with $r^k \mid \ord(\tau|_E)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For $r = 2$, induction on $j \ge 0$ gives $5^{2^j} = 1 + 2^{j+2} t_j$ with
+$t_j$ odd ($t_0 = 1$ and $t_{j+1} = t_j + 2^{j+1} t_j^2$), so $5 \bmod 2^{k+2}$
+has exact multiplicative order $2^k$ in $(\Z/2^{k+2}\Z)^{\times}$. For an odd
+prime $r \ge 3$, induction on $j \ge 0$ gives
+$(1 + r)^{r^j} = 1 + r^{j+1} t_j$ with $r \nmid t_j$: indeed $t_0 = 1$, and
+putting $A = r^{j+1} t_j$ in
+\[
+  (1 + A)^r = 1 + r A + \binom{r}{2} A^2 + \sum_{i=3}^r \binom{r}{i} A^i,
+\]
+we have $r \mid \binom{r}{2}$ (as $r$ is odd), so
+$r^{j+3} \mid \binom{r}{2} A^2$, and $(j + 1) i \ge j + 3$ for all $i \ge 3$,
+so $r^{j+3} \mid A^i$. Hence $(1 + r) \bmod r^{k+1}$ has exact multiplicative
+order $r^k$ in $(\Z/r^{k+1}\Z)^{\times}$.
+
+(2) For each prime $r$ and $k \ge 1$, the set
+\[
+  C_{r,k} = \bigl\{ \tau \in \Gal(\Qbar/\Q) :
+    \tau(\zeta) = \zeta^{u(r)}
+    \text{ for every primitive } m(r, k)\text{-th root of unity }
+    \zeta \in \Qbar \bigr\}
+\]
+is closed in $\Gal(\Qbar/\Q)$, since each condition
+$\tau(\zeta) = \zeta^{u(r)}$ is constant on left cosets of the open subgroup
+$\Gal(\Qbar/\Q(\zeta))$. Given finitely many pairs
+$(r_1, k_1), \dots, (r_s, k_s)$, let $R = \{r_1, \dots, r_s\}$ and
+$K = 1 + \max_i k_i \ge 1$. By the Chinese remainder theorem across the
+pairwise coprime moduli $\{m(r, K)\}_{r \in R}$, choose $U \in \N$ with
+$U \equiv u(r) \pmod{m(r, K)}$ for all $r \in R$, so $\gcd(U, N) = 1$ for
+$N = \prod_{r \in R} m(r, K)$. For a primitive $N$-th root of unity
+$\zeta_N \in \Qbar$, irreducibility of $\Phi_N(X) \in \Q[X]$ gives a
+$\Q$-automorphism of $\Q(\zeta_N)$ mapping $\zeta_N \mapsto \zeta_N^U$, which
+extends to some $\tau \in \Gal(\Qbar/\Q)$. Since
+$m(r_i, k_i) \mid m(r_i, K) \mid N$, every primitive $m(r_i, k_i)$-th root of
+unity $\zeta$ is a power of $\zeta_N$ and therefore satisfies
+$\tau(\zeta) = \zeta^U = \zeta^{u(r_i)}$, so
+$\tau \in \bigcap_{i=1}^s C_{r_i, k_i}$. By compactness of $\Gal(\Qbar/\Q)$,
+there exists $\tau \in \bigcap_{r,k} C_{r,k}$. For any prime $r$ and $k \ge 0$,
+choosing a primitive $m(r, k + 1)$-th root of unity $\zeta$ and a finite
+Galois extension $E/\Q$ in $\Qbar$ containing $\zeta$, the order
+$d = \ord(\tau|_E)$ obeys $\zeta = \tau^d(\zeta) = \zeta^{u(r)^d}$, hence
+$u(r)^d \equiv 1 \pmod{m(r, k + 1)}$ and $r^k \mid r^{k+1} \mid d$ by~(1).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dichotomy}(3)]
+Fix a prime $p$. Taking $L_{\min} = L_{p,\mathbf{0}}$ (where
+$\mathbf{0}(n) = 0$ for all $n$) from Theorem~\ref{thm:main-disproof} gives a
+countable perfect automorphism-rigid subfield of $\Qbar$ with
+$G_{L_{\min}} \cong \Z_p$, no quasi-finite subfield, and
+$\cS(L_{\min}) = \{\{p\}\}$. For $L_{\max}$, take $\tau \in \Gal(\Qbar/\Q)$
+from Lemma~\ref{lem:univ-cyc}(2); then
+$\Psi_\tau : \Zhat \hookrightarrow \Gal(\Qbar/\Q)$ is continuous and injective,
+so the general $\Zhat$-embedding realization of Section~\ref{subsec:pos-char}
+yields a countable perfect intermediate field
+$\Q \subseteq L_{\max} \subseteq \Qbar$ with $G_{L_{\max}} \cong \Z_p$,
+admitting the algebraic quasi-finite subfield $\Qbar^{\,\im(\Psi_\tau)}$ and
+satisfying $\cS(L_{\max}) = \{S \subseteq \PP : p \in S\}$. By
+Theorem~\ref{thm:descent-crit}(2), $\{0,1\}^{\N}$ injects into
+$\Aut(L_{\max})$ and $L_{\max}$ is not automorphism-rigid.
+\end{proof}
+
+\section{Formal Verification in Lean~4}\label{sec:lean}
+
+Every definition, proposition, lemma, and theorem in
+Sections~\ref{sec:intro}--\ref{sec:dichotomy} has been formalized and
+machine-checked in Lean~4 against Mathlib in \leandecl{Mathoverflow388593.lean}
+within the namespace \leandecl{Mathoverflow388593}, using only four Mathlib
+module imports:
+\begin{itemize}
+\item \leandecl{Mathlib.FieldTheory.AbsoluteGaloisGroup},
+\item \leandecl{Mathlib.NumberTheory.Padics.ProperSpace},
+\item \leandecl{Mathlib.FieldTheory.Galois.Profinite}, and
+\item \leandecl{Mathlib.NumberTheory.NumberField.Cyclotomic.Basic}.
+\end{itemize}
+All twenty-five exported theorems compile at the default heartbeat limit with
+zero holes and depend solely on the standard foundational axioms
+\leandecl{propext}, \leandecl{Classical.choice}, and \leandecl{Quot.sound}.
+
+The eighteen tactic-free exported instances, abbreviations, and definitions in
+\leandecl{Mathoverflow388593.lean} appear in strictly ascending line order as
+follows:
+{\raggedright
+\begin{itemize}
+\item \leandecl{instFactPrimeSubtype} (\leandecl{\#L56}) and
+  \leandecl{instFactFilteredPrimeSubtype} (\leandecl{\#L60}): primality
+  instances for prime subtypes;
+\item \leandecl{ZHat} (\leandecl{\#L65}), \leandecl{PrimeComplement}
+  (\leandecl{\#L69}), and \leandecl{ProcyclicProduct} (\leandecl{\#L73}): the
+  profinite products $\Zhat$, $\Zhat^{(p)}$, and $\Zhat_S$;
+\item \leandecl{zhatPrimarySet} (\leandecl{\#L77}) and
+  \leandecl{zhatPrimaryComplementSet} (\leandecl{\#L82}): the closed sets
+  $U_{p,e}$ and $V_{p,e}$ of~\eqref{eq:Upe-Vpe};
+\item \leandecl{IsQuasiFiniteField} (\leandecl{\#L87}),
+  \leandecl{HasZpAbsoluteGaloisGroup} (\leandecl{\#L92}), and
+  \leandecl{HasProcyclicSpectrumGroup} (\leandecl{\#L97}): the topological
+  isomorphism predicates $G_K \cong \Zhat$, $G_L \cong \Z_p$, and
+  $G_K \cong \Zhat_S$;
+\item \leandecl{AdmitsAlgebraicQuasiFiniteSubfield} (\leandecl{\#L102}),
+  \leandecl{AdmitsCentralPrimeComplementDescent} (\leandecl{\#L108}),
+  \leandecl{IsAutomorphismRigid} (\leandecl{\#L118}), and
+  \leandecl{ProcyclicDescentSpectrum} (\leandecl{\#L124}): algebraic
+  quasi-finite descent, central $\Zhat^{(p)}$-descent, triviality of $\Aut(L)$,
+  and the descent spectrum $\cS(L)$ of~\eqref{eq:spectrum-def};
+\item \leandecl{IsSelfNormalizingSubgroup} (\leandecl{\#L129}) and
+  \leandecl{IsSelfCentralizingSubgroup} (\leandecl{\#L133}): the subgroup
+  predicates $N_G(H) = H$ and $C_G(H) \le H$;
+\item \leandecl{selfNormalizingZpSubgroup} (\leandecl{\#L5547}) and
+  \leandecl{rigidZpField} (\leandecl{\#L5553}): the closed self-normalizing
+  subgroups $H_{p,\varepsilon} \le \Gal(\Qbar/\Q)$ and their fixed fields
+  $L_{p,\varepsilon} = \Qbar^{\,H_{p,\varepsilon}}$.
+\end{itemize}
+\par}
+
+The twenty-five exported theorems in \leandecl{Mathoverflow388593.lean} appear
+in strictly ascending line order as follows:
+{\raggedright
+\begin{itemize}
+\item \leandecl{zhat\_closed\_zp\_subgroup\_classification} (\leandecl{\#L519}):
+  Proposition~\ref{prop:closed-zp};
+\item \leandecl{not\_nonempty\_procyclicProduct\_mulEquiv} (\leandecl{\#L640})
+  and \leandecl{not\_nonempty\_zp\_mulEquiv\_zhat} (\leandecl{\#L686}):
+  Lemma~\ref{lem:div-obstr};
+\item \leandecl{central\_profinite\_extension\_iso\_zhat} (\leandecl{\#L1266}):
+  Theorem~\ref{thm:central-split};
+\item \leandecl{admitsAlgebraicQuasiFiniteSubfield\_iff} (\leandecl{\#L2066})
+  and \leandecl{quasiFiniteDescent\_automorphism\_obstruction}
+  (\leandecl{\#L2314}): Theorem~\ref{thm:descent-crit}(1)--(2);
+\item \leandecl{procyclicDescentSpectrum\_downward\_closed}
+  (\leandecl{\#L2369}): Theorem~\ref{thm:dichotomy}(1);
+\item \leandecl{schur\_taylor\_exists\_prime\_val\_one} (\leandecl{\#L2741}):
+  Theorem~\ref{thm:schur-taylor};
+\item \leandecl{galois\_pPrimary\_lift} (\leandecl{\#L3987}):
+  Lemma~\ref{lem:p-lift};
+\item \leandecl{kummer\_wreath\_normalizer\_collapse} (\leandecl{\#L4086}):
+  Theorem~\ref{thm:kummer-wreath};
+\item \leandecl{nonempty\_selfNormalizingZpSubgroupFamily}
+  (\leandecl{\#L5530}),
+  \leandecl{selfNormalizingZpSubgroup\_closed\_iso\_and\_selfNormalizing}
+  (\leandecl{\#L5559}), and
+  \leandecl{selfNormalizingZpSubgroup\_not\_conj} (\leandecl{\#L5570}):
+  continuum existence, closedness, $\Z_p$-isomorphism, self-normalizing and
+  self-centralizing properties, and pairwise non-conjugacy in
+  Theorem~\ref{thm:main-disproof}(1)--(2);
+\item \leandecl{rigidZpField\_hasZpAbsoluteGaloisGroup} (\leandecl{\#L5578}),
+  \leandecl{rigidZpField\_isAutomorphismRigid} (\leandecl{\#L5663}),
+  \leandecl{rigidZpField\_nonisomorphic\_continuum} (\leandecl{\#L5693}),
+  \leandecl{rigidZpField\_no\_proper\_galois\_or\_abelian\_subfield}
+  (\leandecl{\#L5714}), and
+  \leandecl{rigidZpField\_no\_quasiFinite\_subfield\_and\_spectrum}
+  (\leandecl{\#L5859}): Theorem~\ref{thm:main-disproof}(2)--(6) and the
+  evaluation $\cS(L_{p,\varepsilon}) = \{\{p\}\}$;
+\item \leandecl{all\_primes\_counterexample\_mo388593} (\leandecl{\#L5946})
+  and \leandecl{not\_every\_zp\_field\_has\_quasiFinite\_subfield}
+  (\leandecl{\#L5961}): uniform all-prime counterexample package and direct
+  refutation of~\cite{klm21};
+\item \leandecl{finiteField\_isQuasiFiniteField} (\leandecl{\#L6385}),
+  \leandecl{finiteFieldClosure\_universal\_quasiFinite\_descent}
+  (\leandecl{\#L6572}), and
+  \leandecl{finiteFieldClosure\_exists\_zp\_field} (\leandecl{\#L6953}):
+  Theorem~\ref{thm:dichotomy}(2);
+\item \leandecl{charZero\_exists\_zp\_field\_with\_quasiFinite\_subfield}
+  (\leandecl{\#L7362}) and
+  \leandecl{algebraicClosureRat\_descent\_spectrum\_dichotomy}
+  (\leandecl{\#L7392}): Theorem~\ref{thm:dichotomy}(3).
+\end{itemize}
+\par}
+
+\begin{thebibliography}{99}
+
+\bibitem{Ax67}
+J.~Ax, \emph{Solving Diophantine problems modulo every prime}, Ann. of Math.
+(2) \textbf{85} (1967), no.~2, 161--183, \url{https://doi.org/10.2307/1970438}.
+
+\bibitem{Ax68}
+J.~Ax, \emph{The elementary theory of finite fields}, Ann. of Math. (2)
+\textbf{88} (1968), no.~2, 239--271, \url{https://doi.org/10.2307/1970573}.
+
+\bibitem{Bec74}
+E.~Becker, \emph{Euklidische K\"orper und euklidische H\"ullen von K\"orpern},
+J. Reine Angew. Math. \textbf{268/269} (1974), 41--52,
+\url{https://doi.org/10.1515/crll.1974.268-269.41}.
+
+\bibitem{DG87}
+M.~Dugas and R.~G\"obel, \emph{All infinite groups are Galois groups over any
+field}, Trans. Amer. Math. Soc. \textbf{304} (1987), no.~1, 355--384,
+\url{https://doi.org/10.1090/S0002-9947-1987-0906820-7}.
+
+\bibitem{Fri80}
+M.~Fried, \emph{A note on automorphism groups of algebraic number fields},
+Proc. Amer. Math. Soc. \textbf{80} (1980), no.~3, 386--388,
+\url{https://doi.org/10.1090/S0002-9939-1980-0580989-8}.
+
+\bibitem{FJ08}
+M.~D. Fried and M.~Jarden, \emph{Field Arithmetic}, 3rd ed., Ergeb. Math.
+Grenzgeb. (3), vol.~11, Springer, Berlin, 2008,
+\url{https://doi.org/10.1007/978-3-540-77270-5}.
+
+\bibitem{Gey69}
+W.-D. Geyer, \emph{Unendliche algebraische Zahlk\"orper, \"uber denen jede
+Gleichung aufl\"osbar von beschr\"ankter Stufe ist}, J. Number Theory
+\textbf{1} (1969), no.~3, 346--374,
+\url{https://doi.org/10.1016/0022-314X(69)90050-X}.
+
+\bibitem{GJ88}
+W.-D. Geyer and M.~Jarden, \emph{On the normalizer of finitely generated
+subgroups of absolute Galois groups of uncountable Hilbertian fields of
+characteristic~$0$}, Israel J. Math. \textbf{63} (1988), no.~3, 323--334,
+\url{https://doi.org/10.1007/BF02778037}.
+
+\bibitem{HL85}
+D.~Haran and A.~Lubotzky, \emph{Maximal abelian subgroups of free profinite
+groups}, Math. Proc. Cambridge Philos. Soc. \textbf{97} (1985), no.~1, 51--55,
+\url{https://doi.org/10.1017/S0305004100062563}.
+
+\bibitem{HR85}
+W.~N. Herfort and L.~Ribes, \emph{Torsion elements and centralizers in free
+products of profinite groups}, J. Reine Angew. Math. \textbf{358} (1985),
+155--161, \url{https://doi.org/10.1515/crll.1985.358.155}.
+
+\bibitem{Jar24}
+M.~Jarden, \emph{Abelian absolute Galois groups}, Glasg. Math. J. \textbf{66}
+(2024), no.~2, 359--367, \url{https://doi.org/10.1017/S0017089524000028}.
+
+\bibitem{klm21}
+klmntn, \emph{Field whose absolute Galois group is $\Z_p$}, MathOverflow
+question~388593, asked March~27, 2021,
+\url{https://mathoverflow.net/questions/388593}.
+
+\bibitem{Koe01}
+J.~Koenigsmann, \emph{Solvable absolute Galois groups are metabelian}, Invent.
+Math. \textbf{144} (2001), no.~1, 1--22,
+\url{https://doi.org/10.1007/s002220000117}.
+
+\bibitem{Neu69}
+J.~Neukirch, \emph{Kennzeichnung der $p$-adischen und der endlichen
+algebraischen Zahlk\"orper}, Invent. Math. \textbf{6} (1969), no.~4, 296--314,
+\url{https://doi.org/10.1007/BF01425420}.
+
+\bibitem{NSW08}
+J.~Neukirch, A.~Schmidt, and K.~Wingberg, \emph{Cohomology of Number Fields},
+2nd ed., Grundlehren Math. Wiss., vol.~323, Springer, Berlin, 2008,
+\url{https://doi.org/10.1007/978-3-540-37889-1}.
+
+\bibitem{RZ00}
+L.~Ribes and P.~Zalesskii, \emph{Profinite Groups}, Ergeb. Math. Grenzgeb. (3),
+vol.~40, Springer, Berlin, 2000,
+\url{https://doi.org/10.1007/978-3-662-04097-3}.
+
+\bibitem{Sch12}
+I.~Schur, \emph{\"Uber die Existenz unendlich vieler Primzahlen in einigen
+speziellen arithmetischen Progressionen}, Sitzungsber. Berl. Math. Ges.
+\textbf{11} (1912), 40--50.
+
+\bibitem{Ser79}
+J.-P. Serre, \emph{Local Fields}, Grad. Texts in Math., vol.~67, Springer, New
+York, 1979, \url{https://doi.org/10.1007/978-1-4757-5673-9}.
+
+\bibitem{Wha57}
+G.~Whaples, \emph{Algebraic extensions of arbitrary fields}, Duke Math. J.
+\textbf{24} (1957), no.~2, 201--204,
+\url{https://doi.org/10.1215/S0012-7094-57-02427-4}.
+
+\end{thebibliography}
+
+\end{document}

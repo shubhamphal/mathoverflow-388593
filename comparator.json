@@ -1,0 +1,37 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow388593.zhat_closed_zp_subgroup_classification",
+    "Mathoverflow388593.not_nonempty_procyclicProduct_mulEquiv",
+    "Mathoverflow388593.not_nonempty_zp_mulEquiv_zhat",
+    "Mathoverflow388593.central_profinite_extension_iso_zhat",
+    "Mathoverflow388593.admitsAlgebraicQuasiFiniteSubfield_iff",
+    "Mathoverflow388593.quasiFiniteDescent_automorphism_obstruction",
+    "Mathoverflow388593.procyclicDescentSpectrum_downward_closed",
+    "Mathoverflow388593.schur_taylor_exists_prime_val_one",
+    "Mathoverflow388593.galois_pPrimary_lift",
+    "Mathoverflow388593.kummer_wreath_normalizer_collapse",
+    "Mathoverflow388593.nonempty_selfNormalizingZpSubgroupFamily",
+    "Mathoverflow388593.selfNormalizingZpSubgroup_closed_iso_and_selfNormalizing",
+    "Mathoverflow388593.selfNormalizingZpSubgroup_not_conj",
+    "Mathoverflow388593.rigidZpField_hasZpAbsoluteGaloisGroup",
+    "Mathoverflow388593.rigidZpField_isAutomorphismRigid",
+    "Mathoverflow388593.rigidZpField_nonisomorphic_continuum",
+    "Mathoverflow388593.rigidZpField_no_proper_galois_or_abelian_subfield",
+    "Mathoverflow388593.rigidZpField_no_quasiFinite_subfield_and_spectrum",
+    "Mathoverflow388593.all_primes_counterexample_mo388593",
+    "Mathoverflow388593.not_every_zp_field_has_quasiFinite_subfield",
+    "Mathoverflow388593.finiteField_isQuasiFiniteField",
+    "Mathoverflow388593.finiteFieldClosure_universal_quasiFinite_descent",
+    "Mathoverflow388593.finiteFieldClosure_exists_zp_field",
+    "Mathoverflow388593.charZero_exists_zp_field_with_quasiFinite_subfield",
+    "Mathoverflow388593.algebraicClosureRat_descent_spectrum_dichotomy"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

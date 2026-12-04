@@ -1,0 +1,344 @@
+version: "v0.4"
+
+project:
+  name: "mathoverflow-388593"
+  description: >-
+    Lean 4 / Mathlib formalization of the companion paper
+    paper/mathoverflow_388593.tex resolving MathOverflow question 388593
+    (posed by klmntn on March 27, 2021, "Field whose absolute Galois group is
+    Z_p") in the negative for every prime p. Establishes an exact
+    Galois-descent criterion and continuum automorphism obstruction for perfect
+    fields L with absolute Galois group topologically isomorphic to the
+    additive group Z_p of p-adic integers; proves an elementary Schur-Taylor
+    valuation-one prime lemma and a twisted regular Kummer wreath-product
+    normalizer-collapse and branching theorem over finite Galois number fields;
+    constructs for every prime p a continuum family of 2^(aleph_0) pairwise
+    non-isomorphic countable perfect automorphism-rigid subfields L_{p,eps} of
+    the algebraic closure of Q obtained as fixed fields of self-normalizing and
+    self-centralizing closed Z_p-subgroups of Gal(Qbar / Q), each having
+    G_{L_{p,eps}} isomorphic to Z_p, no proper Galois or abelian-Galois
+    subfield, and no quasi-finite subfield (even without requiring
+    algebraicity); and proves the complete characteristic and procyclic
+    descent-spectrum dichotomy between algebraic extensions of finite fields
+    and algebraic extensions of Q.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.NT", "math.AC", "math.GR"]
+  msc2020: ["12E30", "12F10", "11R32", "20E18"]
+
+sources:
+  - title: "Self-Normalizing p-Adic Absolute Galois Groups and the Failure of Quasi-Finite Descent"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_388593.tex"
+    relationship: "other"
+    note: "Complete negative resolution of MathOverflow question 388593 for every prime p, exact central prime-complement Galois-descent criterion and continuum automorphism obstruction, elementary Schur-Taylor prime lemma, twisted regular Kummer wreath-product normalizer-collapse and branching theorem, continuum family of pairwise non-isomorphic countable perfect automorphism-rigid subfields of Qbar with absolute Galois group Z_p and no quasi-finite subfield, and complete characteristic and procyclic descent-spectrum dichotomy, formalized in Lean 4 with companion AMS paper (paper/mathoverflow_388593.tex, paper/mathoverflow_388593.pdf)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Field whose absolute Galois group is Z_p"
+    authors:
+      - "klmntn"
+    id: "https://mathoverflow.net/questions/388593"
+    type: "other"
+    location: "MathOverflow question 388593, https://mathoverflow.net/questions/388593 (asked March 27, 2021)"
+    relationship: "background"
+    note: "Poses the open question whether every perfect field L whose absolute Galois group is topologically isomorphic to the additive group of p-adic integers Z_p admits a quasi-finite subfield K (with absolute Galois group topologically isomorphic to Zhat) such that L / K is algebraic."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+  - title: "Local Fields"
+    authors:
+      - "Jean-Pierre Serre"
+    id: "https://doi.org/10.1007/978-1-4757-5673-9"
+    type: "book"
+    location: "Grad. Texts in Math., vol. 67, Springer, New York, 1979, https://doi.org/10.1007/978-1-4757-5673-9"
+    relationship: "background"
+    note: "Standard reference on quasi-finite fields (Chapter XIII, Section 2), profinite Galois theory, and local and Laurent-series realizations of Zhat."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Unendliche algebraische Zahlkoerper, ueber denen jede Gleichung aufloesbar von beschraenkter Stufe ist"
+    authors:
+      - "Wulf-Dieter Geyer"
+    id: "https://doi.org/10.1016/0022-314X(69)90050-X"
+    type: "paper"
+    location: "J. Number Theory 1 (1969), no. 3, 346-374, https://doi.org/10.1016/0022-314X(69)90050-X"
+    relationship: "background"
+    note: "Classifies abelian closed subgroups of Gal(Qbar / Q) as procyclic, motivating the quasi-finite descent problem for closed Z_p-subgroups of Gal(Qbar / Q)."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+status:
+  completeness: "complete"
+  scope_summary: >-
+    Complete axiom-clean Lean 4 formalization of all 25 exported theorems and
+    18 tactic-free public instances, abbreviations, and definitions in
+    namespace Mathoverflow388593: classification of closed Z_p-subgroups of
+    Zhat and prime-divisibility abstract group non-isomorphisms among procyclic
+    products; topological splitting of central profinite extensions of
+    Zhat^(p) by Z_p; the necessary and sufficient central Zhat^(p)-descent
+    criterion, continuum automorphism obstruction, and downward closure of the
+    procyclic descent spectrum; elementary Schur-Taylor valuation-one prime
+    selection, p-primary Galois lifting, and the twisted regular Kummer
+    wreath-product normalizer-collapse and branching theorem; continuum
+    families of pairwise non-conjugate self-normalizing and self-centralizing
+    closed Z_p-subgroups of Gal(Qbar / Q) and their pairwise non-isomorphic
+    countable perfect automorphism-rigid fixed fields in Qbar lacking any
+    proper Galois subfield, any proper abelian-Galois subfield, and any
+    quasi-finite subfield; uniform all-prime counterexamples refuting
+    MathOverflow question 388593; positive realizations across all prime
+    characteristics (including q = p); and positive characteristic-0
+    realization with the complete extremal descent-spectrum dichotomy inside
+    Qbar.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: >-
+        Gemini multi-agent system performing proof construction, Lean 4
+        formalization against Mathlib, kernel and axiom verification,
+        comparator checking, and AMS paper preparation.
+      scope: >-
+        Negative resolution of MathOverflow question 388593 for every prime p,
+        exact Galois-descent criterion and automorphism obstruction, elementary
+        Schur-Taylor and twisted regular Kummer wreath-product normalizer
+        collapse, branched continuum rigid Z_p-tower in Qbar, characteristic
+        and procyclic descent-spectrum dichotomy, Lean 4 formalization in
+        Mathoverflow388593.lean, and companion exposition
+        paper/mathoverflow_388593.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >-
+    Verified all 18 public instances, abbreviations, and definitions and all 25
+    exported theorem statements against MathOverflow question 388593 and
+    Sections 1-5 of paper/mathoverflow_388593.tex, independently checked all
+    120 numerical entries of Tables 1 and 2 in Python, checked zero-sorry and
+    standard-axiom-only compilation under mathlibStandardSet linters at default
+    heartbeat limits, verified Challenge.lean against Solution.lean with
+    comparator, and checked exact line alignment with
+    paper/mathoverflow_388593.tex.
+
+dependencies:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  mathlib: "v4.35.0-rc2"
+
+entrypoints:
+  - path: "Mathoverflow388593.lean"
+    description: >-
+      Self-contained definitions and proofs resolving MathOverflow question
+      388593 in the negative for every prime p and establishing the exact
+      quasi-finite Galois-descent criterion, twisted regular Kummer
+      wreath-product normalizer collapse, continuum automorphism-rigid Z_p
+      subfields of Qbar, and the characteristic and procyclic descent-spectrum
+      dichotomy.
+  - path: "Challenge.lean"
+    description: >-
+      Statement-only challenge module containing all 18 tactic-free public
+      instances, abbreviations, and definitions and all 25 exported theorem
+      signatures for comparator verification.
+  - path: "Solution.lean"
+    description: >-
+      Solution entrypoint re-exporting Mathoverflow388593 for comparator
+      verification.
+
+alignment:
+  fidelity: "exact"
+  definitions:
+    - lean: "Mathoverflow388593.instFactPrimeSubtype"
+      source: "Section 1.1 and Section 6 of paper/mathoverflow_388593.tex"
+      note: "Fact p.1.Prime typeclass instance for subtypes of prime natural numbers."
+    - lean: "Mathoverflow388593.instFactFilteredPrimeSubtype"
+      source: "Section 1.1 and Section 6 of paper/mathoverflow_388593.tex"
+      note: "Fact q.1.Prime typeclass instance for filtered subtypes {q : Nat // Nat.Prime q and P q}."
+    - lean: "Mathoverflow388593.ZHat"
+      source: "Section 1.1 of paper/mathoverflow_388593.tex; MathOverflow question 388593"
+      note: "Profinite completion Zhat modeled as the topological product over all primes p of PadicInt p."
+    - lean: "Mathoverflow388593.PrimeComplement"
+      source: "Section 1.1 of paper/mathoverflow_388593.tex"
+      note: "Prime-to-p procyclic complement Zhat^(p) = prod_{q != p} PadicInt q."
+    - lean: "Mathoverflow388593.ProcyclicProduct"
+      source: "Section 1.1 and Section 1.2 of paper/mathoverflow_388593.tex"
+      note: "Procyclic product Zhat_S = prod_{q in S} PadicInt q over a set S of primes."
+    - lean: "Mathoverflow388593.zhatPrimarySet"
+      source: "Section 2.1, Proposition 2.1 of paper/mathoverflow_388593.tex"
+      note: "Closed Z_p-isomorphic subset U_{p,e} of Multiplicative Zhat supported at p with p^e dividing the p-coordinate."
+    - lean: "Mathoverflow388593.zhatPrimaryComplementSet"
+      source: "Section 2.1, Proposition 2.1 of paper/mathoverflow_388593.tex"
+      note: "Clopen Zhat-isomorphic subset V_{p,e} of Multiplicative Zhat defined by p^e dividing the p-coordinate."
+    - lean: "Mathoverflow388593.IsQuasiFiniteField"
+      source: "Section 1.1 of paper/mathoverflow_388593.tex; MathOverflow question 388593"
+      note: "Predicate that the absolute Galois group of K is topologically isomorphic to Multiplicative ZHat."
+    - lean: "Mathoverflow388593.HasZpAbsoluteGaloisGroup"
+      source: "Section 1.1 of paper/mathoverflow_388593.tex; MathOverflow question 388593"
+      note: "Predicate that the absolute Galois group of L is topologically isomorphic to Multiplicative (PadicInt p)."
+    - lean: "Mathoverflow388593.HasProcyclicSpectrumGroup"
+      source: "Section 1.2 of paper/mathoverflow_388593.tex"
+      note: "Predicate that the absolute Galois group of K is topologically isomorphic to Multiplicative (ProcyclicProduct S)."
+    - lean: "Mathoverflow388593.AdmitsAlgebraicQuasiFiniteSubfield"
+      source: "Section 1.1 and Theorem 1.2 of paper/mathoverflow_388593.tex; MathOverflow question 388593"
+      note: "Predicate that L contains a subfield K such that L / K is algebraic and IsQuasiFiniteField K holds."
+    - lean: "Mathoverflow388593.AdmitsCentralPrimeComplementDescent"
+      source: "Theorem 1.2(1) of paper/mathoverflow_388593.tex"
+      note: "Predicate that L contains a perfect subfield K_0 with L / K_0 Galois of topological group Zhat^(p) and Gal(Lbar / L) central in Gal(Lbar / K_0)."
+    - lean: "Mathoverflow388593.IsAutomorphismRigid"
+      source: "Theorem 1.1(4) and Theorem 1.2(2) of paper/mathoverflow_388593.tex"
+      note: "Predicate that every ring automorphism of L is the identity."
+    - lean: "Mathoverflow388593.ProcyclicDescentSpectrum"
+      source: "Section 1.2 and Theorem 1.4 of paper/mathoverflow_388593.tex"
+      note: "Procyclic descent spectrum S(L) consisting of prime sets S realized as G_K isomorphic to Zhat_S for algebraic subfields K of L."
+    - lean: "Mathoverflow388593.IsSelfNormalizingSubgroup"
+      source: "Theorem 1.1(1) of paper/mathoverflow_388593.tex"
+      note: "Subgroup predicate N_G(H) = H, stating that every g in G with g H g^(-1) = H belongs to H."
+    - lean: "Mathoverflow388593.IsSelfCentralizingSubgroup"
+      source: "Theorem 1.1(1) of paper/mathoverflow_388593.tex"
+      note: "Subgroup predicate C_G(H) <= H, stating that every g in G commuting elementwise with H belongs to H."
+    - lean: "Mathoverflow388593.selfNormalizingZpSubgroup"
+      source: "Section 4.1, Section 4.2, and Theorem 1.1(1)-(2) of paper/mathoverflow_388593.tex"
+      note: "Branched continuum family H_{p,eps} (eps : Nat -> Bool) of closed self-normalizing Z_p-subgroups of Gal(Qbar / Q)."
+    - lean: "Mathoverflow388593.rigidZpField"
+      source: "Section 4.2 and Theorem 1.1 of paper/mathoverflow_388593.tex"
+      note: "Continuum family L_{p,eps} = Qbar^(H_{p,eps}) of countable perfect automorphism-rigid subfields of Qbar with absolute Galois group Z_p."
+  statements:
+    - lean: "Mathoverflow388593.zhat_closed_zp_subgroup_classification"
+      kind: "proposition"
+      source: "Proposition 2.1 of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "Every closed subgroup U of Multiplicative ZHat topologically isomorphic to Multiplicative (PadicInt p) equals zhatPrimarySet p e for a unique e : Nat, with clopen ZHat-isomorphic container zhatPrimaryComplementSet p e and quotient Multiplicative (PrimeComplement p)."
+    - lean: "Mathoverflow388593.not_nonempty_procyclicProduct_mulEquiv"
+      kind: "lemma"
+      source: "Lemma 2.2 of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "Abstract group non-isomorphism between Multiplicative (ProcyclicProduct S_1) and Multiplicative (ProcyclicProduct S_2) whenever S_2 minus S_1 contains a prime."
+    - lean: "Mathoverflow388593.not_nonempty_zp_mulEquiv_zhat"
+      kind: "lemma"
+      source: "Lemma 2.2 of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "For every prime p, Multiplicative (PadicInt p) and Multiplicative ZHat are not isomorphic even as abstract groups."
+    - lean: "Mathoverflow388593.central_profinite_extension_iso_zhat"
+      kind: "theorem"
+      source: "Theorem 2.4 of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "Every compact Hausdorff profinite central extension of Multiplicative (PrimeComplement p) by a subgroup topologically isomorphic to Multiplicative (PadicInt p) is topologically isomorphic to Multiplicative ZHat."
+    - lean: "Mathoverflow388593.admitsAlgebraicQuasiFiniteSubfield_iff"
+      kind: "theorem"
+      source: "Theorem 1.2(1) of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "For every perfect field L and prime p with G_L isomorphic to Z_p, L admits an algebraic quasi-finite subfield if and only if AdmitsCentralPrimeComplementDescent L p holds."
+    - lean: "Mathoverflow388593.quasiFiniteDescent_automorphism_obstruction"
+      kind: "theorem"
+      source: "Theorem 1.2(2) of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "Whenever a perfect Z_p-field L admits an algebraic quasi-finite subfield, Multiplicative (PrimeComplement p) embeds as a group into Aut(L) and (Nat -> Bool) injects into Aut(L), so L is not automorphism-rigid."
+    - lean: "Mathoverflow388593.procyclicDescentSpectrum_downward_closed"
+      kind: "theorem"
+      source: "Theorem 1.4(1) of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "For every perfect Z_p-field L, {p} lies in S(L), every S in S(L) contains p, S(L) is downward-closed among prime sets containing p, and quasi-finite descent is equivalent to the set of all primes belonging to S(L)."
+    - lean: "Mathoverflow388593.schur_taylor_exists_prime_val_one"
+      kind: "theorem"
+      source: "Theorem 3.1 of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "For every nonconstant separable P in Z[X] with P(0) != 0 and every nonzero M in Z, there exist a prime l not dividing M and m_0 in Z such that l divides P(m_0) and l^2 does not divide P(m_0)."
+    - lean: "Mathoverflow388593.galois_pPrimary_lift"
+      kind: "lemma"
+      source: "Lemma 3.4 of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "Given finite Galois extensions F_1 <= F_2 of Q in Qbar and g_1 in Gal(F_1 / Q) of order p^(e_1), there exist e_2 >= e_1 and g_2 in Gal(F_2 / Q) of order p^(e_2) restricting to g_1."
+    - lean: "Mathoverflow388593.kummer_wreath_normalizer_collapse"
+      kind: "theorem"
+      source: "Theorem 1.3 of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "Twisted regular Kummer wreath-product extension E / F of degree [E : Q] = [F : Q] * p^[F : Q] yielding a ramified lift g_ram of order p^(e + 1) with normalizer projection collapsing into <g> and a split lift g_split of order p^e."
+    - lean: "Mathoverflow388593.nonempty_selfNormalizingZpSubgroupFamily"
+      kind: "theorem"
+      source: "Section 4.1, Section 4.2, and Theorem 1.1(1)-(2) of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "Existence for every prime p of a continuum family (Nat -> Bool) of pairwise non-conjugate closed self-normalizing and self-centralizing Z_p-subgroups of Gal(Qbar / Q)."
+    - lean: "Mathoverflow388593.selfNormalizingZpSubgroup_closed_iso_and_selfNormalizing"
+      kind: "theorem"
+      source: "Theorem 1.1(1) of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "For every prime p and eps : Nat -> Bool, selfNormalizingZpSubgroup p eps is closed, topologically isomorphic to Multiplicative (PadicInt p), self-normalizing, and self-centralizing in Gal(Qbar / Q)."
+    - lean: "Mathoverflow388593.selfNormalizingZpSubgroup_not_conj"
+      kind: "theorem"
+      source: "Theorem 1.1(2) of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "For every prime p and distinct eps_1 != eps_2 in Nat -> Bool, selfNormalizingZpSubgroup p eps_1 and selfNormalizingZpSubgroup p eps_2 are not conjugate in Gal(Qbar / Q)."
+    - lean: "Mathoverflow388593.rigidZpField_hasZpAbsoluteGaloisGroup"
+      kind: "theorem"
+      source: "Theorem 1.1(3) of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "For every prime p and eps : Nat -> Bool, rigidZpField p eps has absolute Galois group topologically isomorphic to Multiplicative (PadicInt p)."
+    - lean: "Mathoverflow388593.rigidZpField_isAutomorphismRigid"
+      kind: "theorem"
+      source: "Theorem 1.1(4) of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "For every prime p and eps : Nat -> Bool, rigidZpField p eps has trivial ring automorphism group."
+    - lean: "Mathoverflow388593.rigidZpField_nonisomorphic_continuum"
+      kind: "theorem"
+      source: "Theorem 1.1(2) of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "For every prime p and distinct eps_1 != eps_2 in Nat -> Bool, rigidZpField p eps_1 and rigidZpField p eps_2 are not isomorphic as rings."
+    - lean: "Mathoverflow388593.rigidZpField_no_proper_galois_or_abelian_subfield"
+      kind: "theorem"
+      source: "Theorem 1.1(5) of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "For every prime p and eps : Nat -> Bool, rigidZpField p eps admits no proper subfield over which it is Galois and no proper subfield with abelian absolute Galois group."
+    - lean: "Mathoverflow388593.rigidZpField_no_quasiFinite_subfield_and_spectrum"
+      kind: "theorem"
+      source: "Theorem 1.1(6) of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "For every prime p and eps : Nat -> Bool, rigidZpField p eps contains no quasi-finite subfield at all (even without requiring algebraicity), fails algebraic quasi-finite descent, and has minimal procyclic descent spectrum {{p}}."
+    - lean: "Mathoverflow388593.all_primes_counterexample_mo388593"
+      kind: "theorem"
+      source: "Theorem 1.1 of paper/mathoverflow_388593.tex; MathOverflow question 388593"
+      fidelity: "exact"
+      note: "Uniform all-prime counterexample packaging countable characteristic-0 perfect automorphism-rigid fields of absolute Galois group Z_p containing no quasi-finite subfield."
+    - lean: "Mathoverflow388593.not_every_zp_field_has_quasiFinite_subfield"
+      kind: "theorem"
+      source: "Theorem 1.1(6) of paper/mathoverflow_388593.tex; MathOverflow question 388593"
+      fidelity: "exact"
+      note: "Direct negative resolution of MathOverflow question 388593: it is false that every perfect field L in Type whose absolute Galois group is topologically isomorphic to Multiplicative (PadicInt p) contains an algebraic quasi-finite subfield K."
+    - lean: "Mathoverflow388593.finiteField_isQuasiFiniteField"
+      kind: "theorem"
+      source: "Theorem 1.4(2) of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "For every prime q, the prime finite field ZMod q is quasi-finite (absolute Galois group topologically isomorphic to Multiplicative ZHat)."
+    - lean: "Mathoverflow388593.finiteFieldClosure_universal_quasiFinite_descent"
+      kind: "theorem"
+      source: "Theorem 1.4(2) of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "For every prime q, every subfield of AlgebraicClosure (ZMod q) is perfect and admits an algebraic quasi-finite subfield."
+    - lean: "Mathoverflow388593.finiteFieldClosure_exists_zp_field"
+      kind: "theorem"
+      source: "Theorem 1.4(2) of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "For every pair of primes (q, p) including q = p, AlgebraicClosure (ZMod q) contains a perfect intermediate field L of characteristic q with G_L isomorphic to Z_p, admitting an algebraic quasi-finite subfield and having full spectrum {S : p in S}."
+    - lean: "Mathoverflow388593.charZero_exists_zp_field_with_quasiFinite_subfield"
+      kind: "theorem"
+      source: "Theorem 1.4(3) and Lemma 5.1 of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "For every prime p, AlgebraicClosure Q contains a countable perfect intermediate field L of characteristic 0 with G_L isomorphic to Z_p, admitting an algebraic quasi-finite subfield and realizing the maximal spectrum {S : p in S}."
+    - lean: "Mathoverflow388593.algebraicClosureRat_descent_spectrum_dichotomy"
+      kind: "theorem"
+      source: "Theorem 1.4(3) of paper/mathoverflow_388593.tex"
+      fidelity: "exact"
+      note: "For every prime p, AlgebraicClosure Q simultaneously contains countable perfect Z_p-fields L_min and L_max realizing the minimal rigid non-descending spectrum {{p}} and the maximal non-rigid quasi-finitely descending spectrum {S : p in S}."
